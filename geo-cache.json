@@ -542,5 +542,21 @@
     "org": "T-Mobile USA, Inc.",
     "as": "AS21928 T-Mobile USA, Inc.",
     "query": "172.58.54.46"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-1b59f5b0ee88d2a4_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Humble",
+    "zip": "77396",
+    "lat": 29.943,
+    "lon": -95.2596,
+    "timezone": "America/Chicago",
+    "isp": "AT&T Enterprises, LLC",
+    "org": "AT&T Corp",
+    "as": "AS7018 AT&T Enterprises, LLC",
+    "query": "99.77.92.59"
   }
 }
