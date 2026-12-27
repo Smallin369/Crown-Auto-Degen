@@ -1,0 +1,1519 @@
+API DOCS
+Back to app
+GETTING STARTED
+Introduction
+Authentication
+Quick Start
+Rate Limits
+Safe Retries
+Error Handling
+SYSTEM
+GET
+Health Check
+GET
+Version
+ACCOUNT
+GET
+Get Balance
+GET
+Get Webhook Settings
+POST
+Set Webhook URL
+DELETE
+Clear Webhook URL
+SERVICES
+GET
+List Countries
+GET
+List Services
+GET
+Get All Services
+GET
+Get Service
+GET
+Get Inventory
+STR (SHORT-TERM RENTAL)
+POST
+Purchase Number
+POST
+Flag Number
+GET
+Reuse Number (Preview)
+POST
+Reuse Number
+GET
+Convert to 30 Days (Preview)
+POST
+Convert to 30 Days
+LTR (LONG-TERM RENTAL)
+POST
+Purchase Number
+POST
+Flag Number
+POST
+Renew Number
+POST
+Reuse Number
+POST
+All Services Number
+GET
+Change Duration (Preview)
+POST
+Change Duration
+REQUESTS
+GET
+List Requests
+GET
+Get Request
+WEBHOOKS
+Webhook Events
+PVADeals API
+Build powerful SMS verification solutions with our non-VoIP phone number API. Get access to real carrier phone numbers for account verification across hundreds of services.
+BASE URL
+https://prod-v3.pvadeals.com
+Copy
+API v3 · Docs last updated: Dec 24, 2026, 10:06 UTC
+Introduction
+The PVADeals API provides programmatic access to our SMS verification service. Use it to purchase phone numbers, receive SMS codes, and manage your verification workflow.
+📱
+Non-VoIP Numbers
+Real carrier phone numbers that work with services that block VoIP.
+⚡
+Instant Delivery
+SMS codes typically arrive within seconds of being sent.
+📥
+Postman Collection
+Download our ready-to-use API collection to get started quickly.
+Download JSON
+Authentication
+All API requests require authentication using your API key. Include it in the Authorization header with the Bearer prefix.
+REQUEST HEADER
+Copy
+Authorization: Bearer API-xxxxx...
+🔑 Getting Your API Key
+1
+Sign up at https://app.pvadeals.com/
+2
+Go to Settings → API Keys
+3
+Create your API key
+Team member logins have their own API key. It works once the team owner has topped up at least once; until then every request gets 403.
+Example Request with Authentication
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/balance" \
+  -H "Authorization: Bearer API-xxxxx..."
+Quick Start
+Follow this typical integration flow to purchase a number and receive an SMS verification code.
+1
+Get Services
+→
+2
+Purchase Number
+→
+3
+Use Number
+→
+4
+Receive Webhook
+→
+5
+Complete
+Step 1: Get Available Services
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/services/all" \
+  -H "Authorization: Bearer API-xxxxx..."
+Step 2: Purchase a Number
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/purchase" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"services": [{"serviceId": "697139f7fe5460ddc2f27214"}]}'
+Step 3: Receive SMS via Webhook
+Configure your webhook URL in the dashboard or with POST /v3/api/webhook. When an SMS arrives, you'll receive a POST request with the verification code.
+🌍
+Ordering numbers outside the US
+A per-service number's country is determined by the service you choose, not a global setting. Every service in /services/all carries a country: USA, UK (or GB), or the two-letter code of another country - AU (Australia), AR (Argentina), BR (Brazil), CA (Canada), CL (Chile), CO (Colombia), ID (Indonesia), PH (Philippines), TR (Turkey), ZA (South Africa), AT (Austria), BE (Belgium), CH (Switzerland), DE (Germany), DK (Denmark), ES (Spain), FI (Finland), FR (France), IE (Ireland), IL (Israel), IT (Italy), NL (Netherlands), NO (Norway), PL (Poland), PT (Portugal), SE (Sweden), SG (Singapore) or MX (Mexico). A website is listed once per country it is sold in, so pick the row whose country you want and pass its serviceId to /v3/api/purchase (STR) - or, for UK, also /v3/api/purchase-ltr (LTR). Do not send a country field with a specific service.
+To keep your list of countries in sync, call List Countries (GET /v3/api/countries): it returns every country we sell in with its code, name, dialing code, the country value its services carry, and what is sold there, so a new country shows up without any change on your side.
+The countries other than the US and UK sell 20-minute (STR) numbers only: their LTR prices are 0, and a number can be reused only within its 20-minute window.
+Hong Kong, Canada, and Australia also sell all-services numbers (Hong Kong only those). For an all-services rental, POST /v3/api/purchase-ltr with {"serviceId": "ALL_SERVICES", "country": "..."} - US gives a 28-day number, or a 90-day one with "duration": 90 (the 3-month plan), UK gives a 30-, 90-, 180- or 365-day number, HK gives a 30- or 180-day number, CA gives a 30-day number, and AU gives a 30-day number - choosing the length with the duration field. That all-services request is the only one that takes a country field. Note: CA here is the country Canada, not the US state California (which uses the state field).
+Rate Limits
+The API enforces two layers of rate limiting: a per-IP token bucket that protects the platform from any one source, and a per-API-key bucket that applies a separate cap on each endpoint.
+Per-IP limits (apply to every caller from the same IP)
+Scope	Limit	Window	Notes
+All /v3/api/*	300 requests	60s rolling	Token bucket. Refills continuously.
+Purchase paths (/v3/api/purchase, /v3/api/purchase-ltr)	60 requests	60s rolling	Extra bucket on top of the all-/v3/api/* bucket.
+Per-API-key limits (apply per endpoint)
+Endpoint	Limit	Window
+GET /v3/api/services/all	2	5 min
+GET /v3/api/services/all?country=...	40	5 min
+GET /v3/api/countries	30	60s
+GET /v3/api/service/:id	60	60s
+GET /v3/api/balance	60	60s
+GET /v3/api/webhook	60	60s
+POST /v3/api/webhook, DELETE /v3/api/webhook	10	60s
+GET /v3/api/inventory	10 in total, and each service + type once	5 min
+GET /v3/api/requests	60	60s
+GET /v3/api/request/:id	120	60s
+POST /v3/api/purchase	50	60s
+POST /v3/api/purchase-ltr	30	60s
+POST /v3/api/flag/:id, POST /v3/api/reuse/:id, POST /v3/api/renew-ltr/:id, POST /v3/api/convert-to-ltr/:id	30	60s
+GET /v3/api/convert-to-ltr/:id/preview	60	60s
+Any other endpoint (default)	120	60s
+Purchase safety brake
+If 15 purchase calls fail within 60 seconds for the same API key, the purchase endpoints pause for that key for 5 minutes. Successful calls don't count toward this. Returns 429 with a Retry-After header.
+One purchase at a time per account
+Purchases on one account run one at a time, ALL_SERVICES numbers included. A purchase sent while another one on the same account is still being processed gets 429 with a short Retry-After (usually 2 seconds). Send it again after that. To send a purchase again safely after a timeout, see Safe Retries.
+Rate Limit Response
+429 RESPONSE (PER-API-KEY)
+{
+  "message": "API rate limit exceeded. Maximum 60 requests per 60 seconds for GET /api/balance.",
+  "status": 429,
+  "retryAfter": 23
+}
+retryAfter is the number of seconds left until that request will be accepted again, and the same value is sent in the standard Retry-After header. Wait that long before retrying.
+💡
+Public probes share the per-IP bucket
+/v3/api/health and /v3/api/version count against the 300/min per-IP limit. A 30s polling interval (12 req/min) leaves 96% of the bucket free for your real API calls.
+Safe Retries (Idempotency-Key)
+When a purchase gets no answer (your own timeout, or a dropped connection), you can't tell whether it went through, and sending it again could buy, and charge for, a second number. To make a resend safe, add an Idempotency-Key header with a unique value you choose for that one purchase, such as a UUID, and send the same key again if you resend that purchase.
+REQUEST HEADER
+Copy
+Idempotency-Key: 6f1c2a9e-7d3b-4c55-9a0e-1b2c3d4e5f60
+CURL
+Copy
+# One new key for each purchase
+KEY=$(uuidgen)
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/purchase" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $KEY" \
+  -d '{"services": [{"serviceId": "697139f7fe5460ddc2f27214"}]}'
+# No answer? Send the same request again with the same $KEY:
+# you get the first answer back, not a second number.
+Works on POST /v3/api/purchase, /purchase-ltr, /reuse/:id, /renew-ltr/:id, /ltr-change-duration/:id and /convert-to-ltr/:id. It is optional: without the header, nothing changes.
+The first answer is kept for 24 hours. The same request sent again with the same key in that time gets that answer back, with the header Idempotent-Replayed: true, and nothing is bought or charged again.
+The first answer is kept whether it succeeded or failed. The one exception is a 429: nothing happened, so you can send the same key again after the Retry-After wait.
+Use a new key for every new purchase. Keys belong to your account and are 1 to 255 visible characters with no spaces.
+Answers only a key can get
+Status	Meaning	What to do
+409 Conflict	The first request with this key is still being processed	Wait the Retry-After seconds, then send it again to get its answer
+409 Conflict	The first request with this key did not finish (rare), so we can't tell whether it went through	Check your numbers with GET /v3/api/requests, then use a new key if you still need one
+422 Unprocessable	The key was already used for a different request	Use a new key for each new request
+400 Bad Request	The key is empty, too long or has spaces	Send 1 to 255 visible characters, for example a UUID
+503 Service Unavailable	The key could not be checked right now, so nothing was done	Wait the Retry-After seconds and send it again
+🤖
+Using MCP?
+The purchase_number, purchase_ltr_number and convert_to_ltr tools take the same optional idempotencyKey argument, with the same rules.
+Error Handling
+The API uses standard HTTP status codes to indicate success or failure of requests.
+Status Code	Meaning	Common Causes
+200 OK	Success	The request worked
+400 Bad Request	Invalid Request	Missing required fields, invalid JSON, or a malformed Idempotency-Key
+401 Unauthorized	Authentication Failed	Missing or invalid API key
+402 Payment Required	Cannot Pay	Balance too low, or a team member login has reached its daily spending cap (resets at 00:00 UTC)
+403 Forbidden	Account Blocked / Action Disallowed	Account suspended, API access turned off for the account, a team member key before the team owner's first top-up, purchase block active, or insufficient privileges. A body with "code": "NETWORK_BLOCKED" means our firewall refused your network address (a VPN, proxy or shared host on a block list, or too many requests): call from another address.
+404 Not Found	Resource Not Found	Request ID or Service ID doesn't exist
+409 Conflict	Number Busy / Request In Progress	The number is in use or being converted right now, so try again shortly; or a request with the same Idempotency-Key is still being processed or did not finish (see Safe Retries)
+413 Payload Too Large	Body Too Large	Request body over 10 MB
+422 Unprocessable	Business Rule Violation	Flag/Reuse not allowed for this request, or an Idempotency-Key already used for a different request
+429 Too Many Requests	Rate Limit Exceeded	Too many requests, wait and retry
+503 Service Unavailable	Maintenance or Backend Unavailable	Maintenance window is active, or a critical dependency is down. Also the response for /v3/api/health when status is maintenance or unavailable, for POST /v3/api/convert-to-ltr/:id when a number can't be kept right now, with no charge, for POST /v3/api/flag/:id when a number can't be flagged right now, with no refund, and when an Idempotency-Key could not be checked right now, so nothing was done. A body with "code": "FEATURE_PAUSED" means we have paused that feature for a while (see Paused features).
+Paused features
+Now and then we pause one feature for a while, for example buying short-term numbers, buying several numbers in one request, flagging, reusing, or changing a rental. A request for a paused feature gets 503 with "code": "FEATURE_PAUSED" and a message that says why. Nothing was bought, charged, refunded or changed. The wait before trying again is always sent, in the Retry-After header and as retryAfter in the body: until the feature turns back on, at most an hour, or 60 seconds when we do not know when. It does not count toward the purchase safety brake, and you can send the same Idempotency-Key again later.
+It can come from POST /v3/api/purchase, /purchase-ltr, /flag/:id, /reuse/:id, /renew-ltr/:id (turning renewal on, or asking a number to keep renewing; turning it off always works), /ltr-change-duration/:id and /convert-to-ltr/:id. Numbers you already have keep working, and their codes still arrive.
+503 SERVICE UNAVAILABLE
+{
+  "success": false,
+  "code": "FEATURE_PAUSED",
+  "message": "Buying short-term numbers is paused for now. Please try again later.",
+  "retryAfter": 60,
+  "data": null,
+  "errors": ["Buying short-term numbers is paused for now. Please try again later."]
+}
+Error Response Format
+ERROR RESPONSE
+{"success": false, "message": "Unauthorized Access! Invalid API key", "status": 401}
+Health Check
+Public, unauthenticated liveness probe for customer-side monitoring tools (Pingdom, UptimeRobot, BetterStack, Datadog HTTP checks, custom dashboards). No API key required.
+GET
+/v3/api/health
+⚠
+Response is NOT wrapped in the standard envelope
+Unlike every other endpoint, the body below is the entire response - no {success, data, message} wrapper. Customers who write a generic envelope unwrapper need a separate code path for this endpoint.
+Example Request
+CURL
+Copy
+curl -i "https://prod-v3.pvadeals.com/v3/api/health"
+Response: operational
+200 OK
+{
+  "status": "operational",
+  "version": "1.6.0",
+  "timestamp": "2026-05-31T14:22:01.123Z"
+}
+Response: maintenance window
+503 SERVICE UNAVAILABLE
+{
+  "status": "maintenance",
+  "version": "1.6.0",
+  "timestamp": "2026-05-31T14:22:01.123Z"
+}
+Response: backend unavailable
+503 SERVICE UNAVAILABLE
+{
+  "status": "unavailable",
+  "version": "1.6.0",
+  "timestamp": "2026-05-31T14:22:01.123Z"
+}
+Status Values
+Status	HTTP Code	Meaning
+operational	200 OK	All checks passing. Safe to call other endpoints.
+maintenance	503	Operator-set maintenance window. Every authenticated endpoint will also return 503 right now. Wait and retry.
+unavailable	503	Backend cannot service requests right now. Retry with backoff.
+Response Fields
+status
+string
+Enum: operational | maintenance | unavailable
+version
+string
+Deployed backend version (semver, e.g. 1.6.0)
+timestamp
+string
+ISO-8601 UTC timestamp at the moment of response
+💡
+Integration tips
+Key your monitoring off the HTTP status code (200 = up, 503 = down), not the body string - that is what every standard monitoring tool checks. We deliberately do not return 200 with a "down" body. Subsystem detail is intentionally not exposed in the body. Recommended polling interval: 30 seconds (the endpoint is cached server-side for 5 seconds, so polling faster does not get fresher data).
+Version
+Public, unauthenticated. Returns the deployed backend version - useful for detecting when a new release has rolled out without making an authenticated call (CI/CD smoke checks, incident-response timelines).
+GET
+/v3/api/version
+⚠
+Response is NOT wrapped in the standard envelope
+Same convention as /v3/api/health: the body below is the entire response, no {success, data, message} wrapper.
+Example Request
+CURL
+Copy
+curl "https://prod-v3.pvadeals.com/v3/api/version"
+Response
+200 OK
+{
+  "status": "ok",
+  "version": "1.6.0"
+}
+Response Fields
+status
+string
+Always "ok" for a 200 response
+version
+string
+Deployed backend version (semver)
+Get Balance
+Retrieve your current account balance and credit information.
+GET
+/v3/api/balance
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/balance" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{"success": true, "data": {"credits": 100.00}, "message": "Balance retrieved successfully"}
+Get Webhook Settings
+Retrieve your configured webhook URL, whether delivery is currently live, and - if a run of failed deliveries automatically paused it - when and why.
+GET
+/v3/api/webhook
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/webhook" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "url": "https://example.com/pvadeals-webhook",
+    "enabled": true,
+    "disabledAt": null,
+    "disabledReason": null
+  },
+  "message": "Webhook settings retrieved successfully"
+}
+Response Fields
+url
+string | null
+Your configured webhook URL, or null if none is set.
+enabled
+boolean
+True when a URL is set and delivery is live. False when no URL is set, or when repeated delivery failures paused the webhook (see the two fields below). Re-saving the URL re-enables it.
+disabledAt
+string | null
+ISO 8601 time delivery was paused after repeated failures, or null if not paused.
+disabledReason
+string | null
+Why delivery was paused, or null if not paused.
+Set Webhook URL
+Set or change the webhook URL that receives your event notifications - the same setting you can manage in the dashboard, now available over the API so you can configure or rotate it from your own tooling. Saving also re-enables a webhook that was automatically paused after repeated delivery failures.
+POST
+/v3/api/webhook
+Request Body
+📦 Request Body
+url*
+string
+HTTP(S) URL to deliver events to. Must not point to a private or internal address.
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/webhook" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com/pvadeals-webhook"}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "url": "https://example.com/pvadeals-webhook",
+    "enabled": true,
+    "disabledAt": null,
+    "disabledReason": null
+  },
+  "message": "Webhook URL saved successfully"
+}
+⚠
+URL safety
+A missing url, invalid JSON, or an unsafe URL (non-HTTP(S), embedded credentials, or a private / internal / unresolvable host) returns a 422.
+Clear Webhook URL
+Remove your webhook URL. Event delivery stops immediately and any automatic-pause state is cleared.
+DELETE
+/v3/api/webhook
+Example Request
+CURL
+Copy
+curl -X DELETE "https://prod-v3.pvadeals.com/v3/api/webhook" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {"url": null, "enabled": false, "disabledAt": null, "disabledReason": null},
+  "message": "Webhook URL cleared successfully"
+}
+List Countries
+Every country we sell numbers in, in one call, and what is sold there. Use it to keep your own list of countries in sync: a new country appears here by itself once it goes on sale, and a country leaves the list when nothing is sold there any more. Sorted by name.
+GET
+/v3/api/countries
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/countries" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "countries": [
+      {
+        "code": "AR",
+        "name": "Argentina",
+        "dialCode": "+54",
+        "serviceCountry": "AR",
+        "services": 40,
+        "shortTerm": true,
+        "longTerm": false,
+        "allServices": []
+      },
+      {
+        "code": "HK",
+        "name": "Hong Kong",
+        "dialCode": "+852",
+        "serviceCountry": null,
+        "services": 0,
+        "shortTerm": false,
+        "longTerm": false,
+        "allServices": [
+          { "duration": 30, "price": 11.5 },
+          { "duration": 180, "price": 22.5 }
+        ]
+      },
+      {
+        "code": "GB",
+        "name": "United Kingdom",
+        "dialCode": "+44",
+        "serviceCountry": "UK",
+        "services": 1850,
+        "shortTerm": true,
+        "longTerm": true,
+        "allServices": [
+          { "duration": 30, "price": 6.99 },
+          { "duration": 90, "price": 11.99 },
+          { "duration": 180, "price": 14.99 },
+          { "duration": 365, "price": 18.99 }
+        ]
+      }
+    ]
+  },
+  "message": "Countries retrieved successfully"
+}
+Response Fields
+code
+string
+ISO 3166-1 two-letter country code ("GB" for the United Kingdom). Send it as country to Purchase All Services Number.
+name
+string
+Country name, such as "United Kingdom".
+dialCode
+string | null
+International dialing code, such as "+44". Null only for a country so new that this list has no details for it yet.
+serviceCountry
+string | null
+The country value this country's services carry in List Services, Get All Services and Get Service: "USA" for the United States, "UK" for the United Kingdom, otherwise the two-letter code. Filter the service list by it. Null when the country sells all-services numbers only (Hong Kong).
+services
+integer
+How many services are on sale in this country: what Get All Services lists with country set to this code. Without a country it lists fewer for some countries (see Get All Services).
+shortTerm
+boolean
+True when at least one service here sells 20-minute (STR) numbers.
+longTerm
+boolean
+True when at least one service here also rents numbers for 3, 7, 14 or 30 days (LTR).
+allServices
+array
+The all-services plans on sale here, shortest first, each with duration (days: the duration to send) and price (USD: your price, any discount on your account included). Empty when none are on sale.
+💡
+How often to call it
+Service counts are refreshed every 5 minutes and prices every minute, so there is no need to call it more than every few minutes; once an hour is enough to pick up a new country. Each API key can call it 30 times a minute. If the list cannot be put together right now you get a 503, never a list with countries missing - try again in a minute.
+List Services
+Retrieve available services one page at a time, sorted by name. Use this when you want to page through the catalogue; use Get All Services below to pull everything in a single call. The fields differ from Get All Services: here each service's prices sit in a price object, while Get All Services returns them as flat fields (STRprice, LTR3price, ...).
+GET
+/v3/api/services
+Query Parameters
+Parameter	Type	Default	Description
+page	number	1	1-based page number
+limit	number	50	Services per page (max 100)
+country	string	-	Optional. Only this country's services, every one of them: a two-letter code from List Countries (US, UK or GB, DE, ...). Without it, every country as before. An unknown code returns 422.
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/services?page=1&limit=50" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "services": [
+      {
+        "_id": "697139f7fe5460ddc2f27214",
+        "name": "Airbnb",
+        "country": "USA",
+        "price": {
+          "ourStrPrice": 0.09,
+          "ourLtrPrice": 2.25,
+          "ourLtrPriceFor03Day": 0.7,
+          "ourLtrPriceFor07Day": 1.25,
+          "ourLtrPriceFor14Day": 1.75
+        },
+        "STRstock": 142,
+        "LTRstock": 28
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 50,
+      "totalCount": 480,
+      "totalPages": 10,
+      "hasNextPage": true,
+      "hasPreviousPage": false
+    }
+  },
+  "message": "Services retrieved successfully"
+}
+Response Fields
+_id
+string
+Service ID (use this for purchase)
+name
+string
+Service/website name
+country
+string
+Service country - same values as Get All Services
+price.ourStrPrice
+number
+Short-term rental (20 min) price in USD
+price.ourLtrPriceFor03Day
+number
+3-day LTR price in USD
+price.ourLtrPriceFor07Day
+number
+7-day LTR price in USD
+price.ourLtrPriceFor14Day
+number
+14-day LTR price in USD
+price.ourLtrPrice
+number
+30-day LTR price in USD
+STRstock
+integer
+Short-term numbers in stock, as in Get All Services. Not present on the All Services entry.
+LTRstock
+integer
+Long-term-rental numbers in stock, as in Get All Services. Not present on the All Services entry.
+pagination
+object
+page, limit, totalCount (services across all pages), totalPages, hasNextPage, hasPreviousPage
+Unlike Get All Services, a price here is not set to 0 when the service is not offered for that rental type. Use Get All Services when you need that.
+Get All Services
+Retrieve a list of all available services for SMS verification.
+⏱️
+2 calls per 5 minutes
+The full list is refreshed every 5 minutes, so each API key can call this endpoint at most 2 times per 5 minutes; a third call gets a 429 with the seconds to wait. Cache the list on your side, and use /services or /service/:id for lookups in between.
+🌍
+Some websites are listed one country at a time
+Since 18 December 2026 we sell many more websites outside the US and the UK, about 770 across the 20-minute countries. With every country at once the list would be too large to send, so a call without country returns exactly the websites it returned before, and those extra websites appear only when you ask for their country: /services/all?country=DE. Calls for one country have their own allowance of 40 per 5 minutes, enough to read each country once every 5 minutes. List Countries gives each country's full count.
+GET
+/v3/api/services/all
+Query Parameters
+Parameter	Type	Default	Description
+country	string	-	Optional. Only this country's services, every one of them: a two-letter code from List Countries (US, UK or GB, DE, ...). Without it, every country as before. An unknown code returns 422.
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/services/all" \
+  -H "Authorization: Bearer API-xxxxx..."
+# Every service sold in Germany:
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/services/all?country=DE" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "services": [
+      {
+        "_id": "697139f7fe5460ddc2f27214",
+        "name": "Airbnb",
+        "country": "USA",
+        "STRprice": 0.09,
+        "LTR3price": 0.7,
+        "LTR7price": 1.25,
+        "LTR14price": 1.75,
+        "LTR30price": 2.25,
+        "STRstock": 142,
+        "LTRstock": 28
+      }
+    ]
+  }
+}
+Response Fields
+_id
+string
+Service ID (use this for purchase)
+name
+string
+Service/website name
+country
+string
+Service country. US services read "US"/"USA"; UK services read "UK"/"GB"; every other country reads its two-letter code: "AU", "AR", "BR", "CA", "CL", "CO", "ID", "PH", "TR", "ZA", "AT", "BE", "CH", "DE", "DK", "ES", "FI", "FR", "IE", "IL", "IT", "NL", "NO", "PL", "PT", "SE", "SG" or "MX" (20-minute numbers only; GET /countries lists them with their names). Pick a service whose country is the one you want to order a number there.
+STRprice
+number
+Short-term rental price in USD
+LTR3price
+number
+3-day LTR price in USD
+LTR7price
+number
+7-day LTR price in USD
+LTR14price
+number
+14-day LTR price in USD
+LTR30price
+number
+30-day LTR price in USD
+STRstock
+integer
+Available inventory: how many short-term (20 min) numbers are currently in stock and ready to rent for this service at your own price. This is a periodic snapshot, so treat it as a near-real-time guide, not a guaranteed count at the moment you purchase.
+LTRstock
+integer
+Available inventory: how many long-term-rental numbers are currently in stock and ready to rent for this service. The same pool serves every duration (3 / 7 / 14 / 30 days), so this single count applies to all of them. Periodic snapshot: treat it as near-real-time, not a guaranteed count at purchase time.
+🌍
+Finding services by country
+Every service carries a country field. US services read US or USA; UK services read UK or GB; the other countries read their two-letter code - AU, AR, BR, CA, CL, CO, ID, PH, TR, ZA, AT, BE, CH, DE, DK, ES, FI, FR, IE, IL, IT, NL, NO, PL, PT, SE, SG or MX (List Countries names them). The same website appears once per country it is sold in, so filter this list by country and use that service's _id as your serviceId rather than taking the first match by name. Availability varies per service, so check STRstock / LTRstock and the price fields (0 means that rental type is not offered for that service; the countries other than the US and UK are 20-minute only). List Countries gives every country's name and dialing code, and its serviceCountry is the value to filter by.
+Get Service
+Retrieve a single service by its ID. Useful for resolving the serviceId from a request response back to its display name / pricing without paging through the full catalog.
+GET
+/v3/api/service/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The service _id (from Get All Services)
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/service/697139f7fe5460ddc2f27214" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "697139f7fe5460ddc2f27214",
+    "name": "Airbnb",
+    "country": "USA",
+    "price": 0.09,
+    "LTR3price": 0.7,
+    "LTR7price": 1.25,
+    "LTR14price": 1.75,
+    "LTR30price": 2.25,
+    "STRstock": 142,
+    "LTRstock": 28
+  },
+  "message": "Service retrieved successfully"
+}
+Response Fields
+_id
+string
+Service ID
+name
+string
+Service/website name
+country
+string
+Service country. US services read "US"/"USA"; UK services read "UK"/"GB"; every other country reads its two-letter code: "AU", "AR", "BR", "CA", "CL", "CO", "ID", "PH", "TR", "ZA", "AT", "BE", "CH", "DE", "DK", "ES", "FI", "FR", "IE", "IL", "IT", "NL", "NO", "PL", "PT", "SE", "SG" or "MX" (20-minute numbers only; GET /countries lists them with their names). Pick a service whose country is the one you want to order a number there.
+price
+number
+STR (20-min) price in USD.
+LTR3price
+number
+3-day LTR price in USD. 0 if the service is not LTR-available.
+LTR7price
+number
+7-day LTR price in USD. 0 if the service is not LTR-available.
+LTR14price
+number
+14-day LTR price in USD. 0 if the service is not LTR-available.
+LTR30price
+number
+30-day LTR price in USD. 0 if the service is not LTR-available.
+STRstock
+integer
+Available inventory: how many short-term (20 min) numbers are currently in stock and ready to rent for this service at your own price. This is a periodic snapshot, so treat it as a near-real-time guide, not a guaranteed count at the moment you purchase.
+LTRstock
+integer
+Available inventory: how many long-term-rental numbers are currently in stock and ready to rent for this service. The same pool serves every duration (3 / 7 / 14 / 30 days), so this single count applies to all of them. Periodic snapshot: treat it as near-real-time, not a guaranteed count at purchase time.
+💡
+Caching
+The response is cached for 5 minutes per API key, so repeated lookups of the same service are nearly free.
+Get Inventory
+How many numbers a service has right now in each US state and each area code. Use it to show your customers only states that have numbers, then buy with state on the Purchase Number endpoints - one call, no trial and error across area codes.
+GET
+/v3/api/inventory
+Query Parameters
+Parameter	Type	Description
+serviceId*	string	The service _id (from Get All Services). To check several at once send serviceIds=id1,id2 instead (up to 10); each count is then the minimum across those services.
+type*	string	STR for 20-minute numbers or LTR for rentals
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/inventory?serviceId=697139f7fe5460ddc2f27214&type=STR" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "type": "STR",
+    "serviceIds": ["697139f7fe5460ddc2f27214"],
+    "countsByState": {
+      "CA": { "name": "California", "count": 23 },
+      "CO": { "name": "Colorado", "count": 5 },
+      "NY": { "name": "New York", "count": 4 }
+    },
+    "countsByAreaCode": {
+      "209": 12,
+      "212": 4,
+      "213": 3,
+      "303": 5,
+      "415": 7,
+      "510": 1
+    },
+    "generatedAt": "2026-09-24T10:00:00.000Z"
+  },
+  "message": "Inventory retrieved successfully"
+}
+Response Fields
+countsByState
+object
+Keyed by 2-letter state code, each with the state name and count. Only states with stock are listed.
+countsByAreaCode
+object
+Keyed by 3-digit area code. Only area codes with stock are listed.
+generatedAt
+string
+When the counts were computed (ISO 8601).
+💡
+What you see is what you can buy
+These counts come from the same inventory a state purchase draws on, so any state listed here can be bought right away. Counts are cached for about a minute, so stock can still change between your check and your purchase; if a whole state has run out, the purchase fails with "No numbers are currently available for this location" and that number is not charged.
+🌍
+US services only
+Location inventory exists only for US numbers. A UK (or any non-US) serviceId returns a 422, not zero counts, because UK numbers are nationwide mobiles with no per-area-code stock. With serviceIds=id1,id2, one non-US id rejects the whole call.
+⏱️
+Each service once every 5 minutes
+Per API key, the same service and type (or the same serviceIds set) can be checked once every 5 minutes, and at most 10 stock checks of any kind can be made per 5 minutes. A repeat inside 5 minutes gets a 429 with the seconds to wait; a check that fails (for example a 422) does not start the wait. A purchase always checks live stock, so there is no need to check again right before buying.
+STR - Purchase Number
+Purchase one or more phone numbers for SMS verification. Numbers are available for 20 minutes.
+POST
+/v3/api/purchase
+Request Body
+📦 Request Body
+services*
+array
+Array of service objects to purchase
+↳ serviceId*
+string
+Service ID from /services/all endpoint
+↳ areaCode
+string
+Optional US area code for specific region (e.g., "215" for Philadelphia)
+↳ state
+string
+Optional US state, as a 2-letter code or full name ("CA" or "California"). We pick any area code in that state that currently has stock, in this same call. Not together with areaCode. US numbers only.
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/purchase" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"services": [{"serviceId": "697139f7fe5460ddc2f27214", "areaCode": "215"}]}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "requests": [{
+      "_id": "697a90d25ef1873ef44f48bc",
+      "serviceName": "Airbnb",
+      "serviceId": "697139f7fe5460ddc2f27214",
+      "number": "+13130001234",
+      "status": "RESERVED",
+      "country": "US",
+      "amount": 0.2,
+      "numberType": "STR",
+      "allowFlag": true,
+      "allowReuse": false,
+      "reuseCounter": 0,
+      "endTime": "2026-01-28T23:02:26.292Z",
+      "createdAt": "2026-01-28T22:42:26.452Z"
+    }]
+  },
+  "message": "Numbers purchased successfully"
+}
+📍
+Buying by state
+Send state instead of areaCode and we choose an area code in that state that has stock, in this one call - no need to try area codes one by one, and no duplicate orders. Check Get Inventory first to show only states with numbers. Example body: {"services": [{"serviceId": "697139f7fe5460ddc2f27214", "state": "CA"}]}. Sending both fields, or a state that is not a US state, returns a 422.
+📦
+Ordering several services at once
+If some of them have no number, you get the ones that were available and pay only for those, so requests can hold fewer entries than you sent. Compare them by serviceName. You get an error only when none of them had a number.
+📩
+Webhook Notification
+A number_purchased webhook event will be sent to your configured webhook URL after a successful purchase.
+🔁
+Sending a purchase again
+No answer? Send the purchase again with the same Idempotency-Key header and you get the first answer back instead of a second number. See Safe Retries.
+🌍
+Ordering a number outside the US
+There is no country field on this endpoint. A number's country is set by the service you choose. Pick a service from /services/all whose country is the one you want (UK/GB, or AU, AR, BR, CA, CL, CO, ID, PH, TR, ZA, AT, BE, CH, DE, DK, ES, FI, FR, IE, IL, IT, NL, NO, PL, PT, SE, SG, MX) and pass its serviceId. Availability varies by service, so check the service's STRstock first. Location targeting is US-only: sending areaCode or state with a non-US service returns a 422 - order it without them.
+STR - Flag Number
+Flag a number to cancel it and receive a refund (if eligible). Only available when allowFlag: true.
+POST
+/v3/api/flag/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The service request ID to flag
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/flag/697a90d25ef1873ef44f48bc" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{"success": true, "data": true, "message": "Number flagged successfully"}
+⚠
+Flag Availability
+Check the allowFlag field before attempting to flag. If allowFlag: false, the request will return a 422 error.
+If the number can't be flagged right now, the request returns a 503 with a Retry-After header. Nothing was refunded and the number is unchanged, so wait that many seconds (60) and try again.
+If we have paused flagging for a while, the 503 carries "code": "FEATURE_PAUSED" instead (see Paused features). A short-term number that gets no code is still refunded when its time runs out.
+STR - Reuse Number (Preview)
+See what reusing a 20-minute number would cost right now, before you call POST /v3/api/reuse/{id}. Changes nothing. It prices the reuse only - whether the number can still be reused is answered by the reuse call itself.
+GET
+/v3/api/reuse/{id}/preview
+Path Parameters
+Parameter	Type	Description
+id*	string	The request ID of the 20-minute number
+Example Request
+CURL
+Copy
+curl "https://prod-v3.pvadeals.com/v3/api/reuse/697a90d25ef1873ef44f48bc/preview" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "requestId": "697a90d25ef1873ef44f48bc",
+    "cost": 0,
+    "currency": "USD",
+    "chargeable": false,
+    "message": "Reusing this number is free right now."
+  },
+  "message": "Reuse preview retrieved successfully"
+}
+💡
+Good to know
+The price can change with time, so call the preview right before you reuse. The amount in the reuse response is what was actually charged. Long-term numbers answer 422 here.
+STR - Reuse Number
+Reuse a previously purchased number to receive additional SMS codes. Only available when allowReuse: true.
+A 20-minute number pauses after each SMS (status COMPLETED). Reuse it before you ask the website for another code. An SMS that arrives while the number is paused may still be delivered, as one more entry in codes and one more sms_received webhook, but this is not guaranteed.
+POST
+/v3/api/reuse/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The service request ID to reuse
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/reuse/697a90d25ef1873ef44f48bc" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "697a90d25ef1873ef44f48bc",
+    "serviceName": "Airbnb",
+    "serviceId": "697139f7fe5460ddc2f27214",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 0,
+    "numberType": "STR",
+    "allowFlag": false,
+    "allowReuse": true,
+    "reuseCounter": 2,
+    "endTime": "2026-01-28T23:07:17.000Z"
+  },
+  "message": "Number reused successfully"
+}
+⚠
+Reuse
+Reuse is time-limited and not guaranteed for all numbers. In some cases, additional charges may apply - call the reuse preview first to see the charge.
+STR - Convert to 30 Days (Preview)
+Check whether a 20-minute number can be kept for 30 days, and what that costs. Returns the flat fee, the new expiry date and your wallet balance, and changes nothing. A number that can't be converted answers with the reason.
+GET
+/v3/api/convert-to-ltr/{id}/preview
+Path Parameters
+Parameter	Type	Description
+id*	string	The request ID of the 20-minute number
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/convert-to-ltr/697a90d25ef1873ef44f48bc/preview" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "durationDays": 30,
+    "fee": 8,
+    "newExpiry": "2026-03-08T11:11:55.324Z",
+    "walletBalance": 18.5,
+    "confirmsBeforeCharge": false
+  },
+  "message": "Conversion preview retrieved successfully"
+}
+💡
+Reading the preview
+A balance below the fee is not refused here, so compare walletBalance with fee. confirmsBeforeCharge is true when the convert call will first confirm this number can be kept for 30 days, which can take a few seconds.
+STR - Convert to 30 Days
+Keep a 20-minute number for 30 days for a flat $8, charged to your balance at once. The 20-minute rental closes and a new 30-day rental opens on the same number. A number rented for "Website not in the list" can't be converted.
+POST
+/v3/api/convert-to-ltr/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The request ID of the 20-minute number
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/convert-to-ltr/697a90d25ef1873ef44f48bc" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985cc7b9ecd8f1260b47a40",
+    "serviceName": "2RedBeans",
+    "serviceId": "697139f4fe5460ddc2f271db",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 8,
+    "endTime": "2026-03-08T11:11:55.324Z",
+    "allowFlag": false,
+    "autoRenewEnable": false,
+    "numberType": "LTR",
+    "duration": 30,
+    "createdAt": "2026-02-06T11:11:55.354Z",
+    "updatedAt": "2026-02-06T11:11:55.384Z"
+  },
+  "message": "Number converted to a 30-day rental"
+}
+Errors
+Status	Meaning
+402	Insufficient credits, or a team member login has reached its daily spending cap
+403	This number belongs to another account
+404	Request not found
+409	The number is in use or being converted right now, so try again shortly
+422	Not eligible, for example a number rented for "Website not in the list", or one that timed out, was flagged, is past its paid time or has already been converted. The message says which
+503	The number could not be kept for 30 days right now, or we have paused rental changes for a while ("code": "FEATURE_PAUSED"). You have not been charged, so try again later or rent a new number
+⚠
+Use the new ID, and this is not refundable
+The _id in this response replaces the old one from here on. Earlier codes carry over to the new rental, and new codes arrive on it. The $8 is not refundable, and a converted number can't be flagged, so confirm before you call this.
+LTR - Purchase Number
+Purchase a long-term rental phone number for extended verification needs.
+POST
+/v3/api/purchase-ltr
+Request Body
+📦 Request Body
+duration*
+number
+Rental duration in days (3, 7, 14, or 30)
+serviceId*
+string
+Service ID from /services/all endpoint
+areaCode
+string
+Optional US area code for specific region (e.g., "619" for San Diego)
+state
+string
+Optional US state, as a 2-letter code or full name ("CA" or "California"); we pick any area code in that state that has stock. Not together with areaCode, and not for ALL_SERVICES. US numbers only.
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/purchase-ltr" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"duration": 30, "serviceId": "697139f4fe5460ddc2f271db", "areaCode": "619"}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985cc7b9ecd8f1260b47a39",
+    "serviceName": "2RedBeans",
+    "serviceId": "697139f4fe5460ddc2f271db",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 0.7,
+    "endTime": "2026-02-09T11:11:55.324Z",
+    "allowFlag": true,
+    "autoRenewEnable": false,
+    "numberType": "LTR",
+    "createdAt": "2026-02-06T11:11:55.354Z",
+    "updatedAt": "2026-02-06T11:11:55.384Z"
+  },
+  "message": "LTR number purchased successfully"
+}
+Duration Options
+Duration	Price	Description
+3	$0.70	3-day rental
+7	$1.25	7-day rental
+14	$1.75	14-day rental
+30	$2.25	30-day rental
+📍
+Renting by state
+Send state instead of areaCode and we choose an area code in that state that has stock, in this one call. Check Get Inventory with type=LTR first. Example body: {"duration": 30, "serviceId": "697139f4fe5460ddc2f271db", "state": "California"}. Not available for ALL_SERVICES.
+🔁
+Sending a purchase again
+No answer? Send the purchase again with the same Idempotency-Key header and you get the first answer back instead of a second number. See Safe Retries.
+🌍
+Ordering a UK number
+For a UK number on a specific service, pass a UK serviceId (one whose country is UK or GB in /services/all), and do not send a country field here. country is only accepted on the all-services purchase; sending it with a specific serviceId returns a 422 error. For a UK all-services number, see All Services Number below. Location targeting is US-only here too: areaCode or state with a UK service returns a 422. Services in the other countries (AU, AR, BR, CA, CL, CO, ID, PH, TR, ZA, AT, BE, CH, DE, DK, ES, FI, FR, IE, IL, IT, NL, NO, PL, PT, SE, SG, MX) are 20-minute only and have no long-term rental here.
+LTR - Flag Number
+Flag a LTR number to cancel it and receive a refund (if eligible). Only available when allowFlag: true.
+POST
+/v3/api/flag/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The LTR request ID to flag
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/flag/6985cc7b9ecd8f1260b47a39" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{"success": true, "data": true, "message": "Number flagged successfully"}
+⚠
+Flag Availability
+Check the allowFlag field before attempting to flag. If allowFlag: false, the request will return a 422 error.
+If the number can't be flagged right now, the request returns a 503 with a Retry-After header. Nothing was refunded and the number is unchanged, so wait that many seconds (60) and try again.
+If we have paused flagging for a while, the 503 carries "code": "FEATURE_PAUSED" instead (see Paused features).
+LTR - Renewal (Auto-Renew switch)
+Turn renewal on or off for an LTR number. Always send the value explicitly in the body: {"autoRenew": true} to turn it on, {"autoRenew": false} to turn it off. If you send no body, the switch is toggled (flipped from whatever it is now).
+POST
+/v3/api/renew-ltr/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The LTR request ID
+Body Parameters
+Parameter	Type	Description
+autoRenew	boolean	true turns renewal on, false turns it off. Recommended to always send this. If omitted, the current state is flipped (toggled).
+keepRenewing	boolean	All Services only, read when renewal is on. true renews every term until turned off, false renews once. If omitted, a number being turned on renews once and a number already on stays in its current mode. Any other value returns 422.
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/renew-ltr/6985ce2e9ecd8f1260b47a7e" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"autoRenew": false}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985ce2e9ecd8f1260b47a7e",
+    "serviceName": "2RedBeans",
+    "serviceId": "697139f4fe5460ddc2f271db",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 0.7,
+    "endTime": "2026-02-09T11:19:10.769Z",
+    "allowFlag": true,
+    "autoRenewEnable": true,
+    "keepRenewing": true,
+    "numberType": "LTR",
+    "createdAt": "2026-02-06T11:19:10.795Z",
+    "updatedAt": "2026-02-06T11:19:16.699Z"
+  },
+  "message": "Auto-renew enabled successfully"
+}
+🔁
+All Services numbers: one-time renewal or auto-renew
+One-time (the default): {"autoRenew": true} renews the number once at its expiry, then the switch resets to off. To keep the number for the next term, turn it on again after each renewal.
+Auto-renew: {"autoRenew": true, "keepRenewing": true} renews the number every term until you turn it off. The keepRenewing field in the response tells you which one a number is on. Re-sending {"autoRenew": true} leaves a number that is already on in its current mode; send {"autoRenew": true, "keepRenewing": false} to go back to one-time. A renewal that fails, for example on a low balance, ends the number in either mode.
+Per-service LTR numbers always keep auto-renewing every term until you turn them off, and keepRenewing has no effect on them.
+🔄
+Sending no body toggles the switch
+Calling this endpoint without a body flips the current state instead of setting it. To avoid surprises, always send {"autoRenew": true} or {"autoRenew": false}.
+⚠
+UK, HK & ID Renewal Lockout
+For UK and HK All Services numbers, auto-renew is locked within 4 days of the end of the number's current term, which is when its renewal starts:
+Turning OFF is blocked (422) - the renewal is already in progress.
+Turning ON triggers an immediate renewal attempt. If successful, your account is charged and the number is renewed. If the number cannot be renewed, a 422 error is returned.
+To avoid this, enable auto-renew at least 1 week before your number expires.
+UK per-service LTR numbers with auto-renew on are renewed for their next term up to 4 days before the current term ends, and you are charged when it ends. From that renewal until the charge, turning OFF is blocked (422). Turning it ON works as usual and charges nothing until the term ends.
+LTR - Reuse Number
+Reuse a previously purchased LTR number to receive additional SMS codes. Only available when allowReuse: true.
+POST
+/v3/api/reuse/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The LTR request ID to reuse
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/reuse/6985cc7b9ecd8f1260b47a39" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985cc7b9ecd8f1260b47a39",
+    "serviceName": "2RedBeans",
+    "serviceId": "697139f4fe5460ddc2f271db",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 0,
+    "numberType": "LTR",
+    "allowFlag": false,
+    "allowReuse": true,
+    "reuseCounter": 2,
+    "endTime": "2026-02-09T11:11:55.324Z"
+  },
+  "message": "Number reused successfully"
+}
+⚠
+Reuse Availability
+Check the allowReuse field before attempting to reuse. If allowReuse: false, the request will return a 422 error.
+LTR - Purchase All Services Number
+Purchase an all-services LTR number that can receive SMS from any service - not restricted to a single website. US numbers are 28 days ($12.99), or 90 days ($28) on the 3-month plan. UK (GB) numbers come in four plans - 30 days ($6.99), 90 days ($11.99), 180 days ($14.99) or 365 days ($18.99). Hong Kong (HK) numbers come in 30 days ($11.50) or 180 days ($22.50), Canada (CA) numbers are 30 days ($10.49), and Australia (AU) numbers are 30 days ($22.99) - each chosen with the duration field below. List Countries returns the countries on sale right now, each with its plans and your price. All-services numbers may be delivered asynchronously - the response can return status: PENDING with the number arriving shortly after, so poll the Get Request endpoint or rely on your webhook.
+POST
+/v3/api/purchase-ltr
+Request Body
+📦 Request Body
+serviceId*
+string
+ALL_SERVICES
+country
+string
+Optional. "US" (default, a 28-day number, or 90 days with duration 90), "UK" (a 30-, 90-, 180- or 365-day number), "HK" (Hong Kong, a 30- or 180-day number), "CA" (Canada, a 30-day number), or "AU" (Australia, a 30-day number) - choose the length with the duration field. "GB" is accepted as an alias for "UK". Note: "CA" here is the country Canada, not the US state California (use the state field for that). Any other value returns a 422 error. Only valid when serviceId is ALL_SERVICES.
+duration
+number
+Optional. For US choose 28 (the default, $12.99) or 90 (3 months, $28). For UK choose 30 (1 month, $6.99), 90 (3 months, $11.99), 180 (6 months, $14.99) or 365 (1 year, $18.99). For HK choose 30 (1 month, $11.50) or 180 (6 months, $22.50). CA is always 30 (1 month, $10.49). AU is always 30 (1 month, $22.99). Omit to get the country default (30 for UK/HK/CA/AU). A value that is not one of the country's plans returns a 422 error.
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/purchase-ltr" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"serviceId": "ALL_SERVICES", "country": "US"}'
+# US 3-month (90-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "US", "duration": 90}'
+# UK 1-month (30-day) number (the alias "GB" also works):
+# -d '{"serviceId": "ALL_SERVICES", "country": "UK"}'
+# UK 3-month (90-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "UK", "duration": 90}'
+# UK 6-month (180-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "UK", "duration": 180}'
+# UK 1-year (365-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "UK", "duration": 365}'
+# Hong Kong 1-month (30-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "HK"}'
+# Hong Kong 6-month (180-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "HK", "duration": 180}'
+# Canada 1-month (30-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "CA"}'
+# Australia 1-month (30-day) number:
+# -d '{"serviceId": "ALL_SERVICES", "country": "AU"}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985d496e49f9312f4cc934e",
+    "serviceName": "ALL_SERVICES",
+    "serviceId": "ALL_SERVICES",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 12.99,
+    "endTime": "2026-03-06T11:11:55.324Z",
+    "allowFlag": false,
+    "autoRenewEnable": false,
+    "numberType": "LTR",
+    "createdAt": "2026-02-06T11:11:55.354Z",
+    "updatedAt": "2026-02-06T11:11:55.384Z"
+  },
+  "message": "LTR number purchased successfully"
+}
+🔁
+Sending a purchase again
+No answer? Send the purchase again with the same Idempotency-Key header and you get the first answer back instead of a second number. See Safe Retries.
+LTR - Change Duration (Preview)
+Preview the cost of changing an existing LTR number to a longer duration before committing. Returns the fee breakdown, the new expiry date, and your wallet balance.
+GET
+/v3/api/ltr-change-duration/{id}/preview
+Path Parameters
+Parameter	Type	Description
+id*	string	The LTR request ID
+Query Parameters
+Parameter	Type	Description
+duration*	number	Target duration in days (7, 14, or 30) - must be longer than the current duration
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/ltr-change-duration/6985cc7b9ecd8f1260b47a39/preview?duration=7" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "currentDuration": 3,
+    "targetDuration": 7,
+    "fixedUpgradeFee": 2,
+    "currentDurationPrice": 0.7,
+    "targetDurationPrice": 1.25,
+    "durationPriceDifference": 1.25,
+    "totalUpgradeCost": 3.25,
+    "newExpiry": "2026-02-16T11:11:55.324Z",
+    "walletBalance": 18.5,
+    "message": "Upgrade Fee = $3.25"
+  },
+  "message": "LTR duration upgrade preview retrieved successfully"
+}
+LTR - Change Duration
+Change an existing LTR number to a longer duration. Charges a $2 fixed fee plus the full price of the target duration, and extends the rental to the new expiry.
+POST
+/v3/api/ltr-change-duration/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The LTR request ID
+Request Body
+📦 Request Body
+duration*
+number
+Target duration in days (7, 14, or 30) - must be longer than the current duration
+Example Request
+CURL
+Copy
+curl -X POST "https://prod-v3.pvadeals.com/v3/api/ltr-change-duration/6985cc7b9ecd8f1260b47a39" \
+  -H "Authorization: Bearer API-xxxxx..." \
+  -H "Content-Type: application/json" \
+  -d '{"duration": 7}'
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "6985cc7b9ecd8f1260b47a39",
+    "serviceName": "2RedBeans",
+    "serviceId": "697139f4fe5460ddc2f271db",
+    "number": "+13130001234",
+    "status": "RESERVED",
+    "country": "US",
+    "amount": 1.25,
+    "endTime": "2026-02-16T11:11:55.324Z",
+    "allowFlag": true,
+    "autoRenewEnable": false,
+    "numberType": "LTR",
+    "duration": 7,
+    "createdAt": "2026-02-06T11:11:55.354Z",
+    "updatedAt": "2026-02-06T11:11:55.384Z"
+  },
+  "message": "LTR duration upgraded successfully"
+}
+⚠
+Eligibility
+Only available for pool LTR numbers with status RESERVED (or COMPLETED when allowReuse: true). You can only change to a longer duration - All Services numbers (US or UK, any plan) are not eligible. Call the preview endpoint first to confirm the cost.
+List Service Requests
+Get a paginated list of your service requests (purchased numbers) using cursor-based pagination. Returns both STR and LTR requests.
+GET
+/v3/api/requests
+Query Parameters
+Parameter	Type	Default	Description
+first	number	20	Number of items to fetch
+after	string	-	Cursor for forward pagination
+before	string	-	Cursor for backward pagination
+orderField	string	_id	Field to sort by. Use a field that appears in the response (for example _id, createdAt, endTime or status); any other field is rejected with 422.
+orderBy	string	desc	Sort order: asc or desc
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/requests?first=20&orderBy=desc" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "data": {
+      "edges": [{
+        "cursor": "Njk3YTkwZDI1ZWYxODczZWY0NGY0OGJj",
+        "node": {
+          "_id": "697a90d25ef1873ef44f48bc",
+          "serviceName": "Airbnb",
+          "serviceId": "697139f7fe5460ddc2f27214",
+          "number": "+13130001234",
+          "status": "COMPLETED",
+          "country": "US",
+          "amount": 0.2,
+          "numberType": "STR",
+          "allowFlag": false,
+          "allowReuse": true,
+          "reuseCounter": 0,
+          "endTime": "2026-01-28T23:02:26.292Z",
+          "createdAt": "2026-01-28T22:42:26.452Z"
+        }
+      }]
+    }
+  }
+}
+Get Service Request
+Get detailed information about a specific service request by its ID. Works for both STR and LTR requests. LTR requests additionally include a duration field (rental length in days).
+⏱
+Waiting for a code? Check every 5 seconds, or use a webhook
+Check no more than once every 5 seconds. Answers are cached for 5 seconds, so checking sooner returns the same answer and only uses up your limit of 120 calls a minute. Better still, set a webhook and we send you each code as soon as it arrives.
+GET
+/v3/api/request/{id}
+Path Parameters
+Parameter	Type	Description
+id*	string	The service request ID
+Example Request
+CURL
+Copy
+curl -X GET "https://prod-v3.pvadeals.com/v3/api/request/697a90d25ef1873ef44f48bc" \
+  -H "Authorization: Bearer API-xxxxx..."
+Response
+200 OK
+{
+  "success": true,
+  "data": {
+    "_id": "697a90d25ef1873ef44f48bc",
+    "serviceName": "Airbnb",
+    "serviceId": "697139f7fe5460ddc2f27214",
+    "number": "+13130001234",
+    "status": "COMPLETED",
+    "country": "US",
+    "amount": 0.2,
+    "numberType": "STR",
+    "allowFlag": false,
+    "allowReuse": true,
+    "reuseCounter": 0,
+    "endTime": "2026-01-28T23:02:26.292Z",
+    "createdAt": "2026-01-28T22:42:26.452Z",
+    "updatedAt": "2026-01-28T22:57:35.016Z",
+    "codes": [{
+      "_id": "697a94af5ef1873ef44f4a01",
+      "message": "Your Airbnb verification code is 2200.",
+      "pin": "2200",
+      "fromNumber": null,
+      "createdAt": "2026-01-28T22:57:35.001Z"
+    }]
+  },
+  "message": "Service request retrieved successfully"
+}
+Reading the SMS
+Every SMS received on the number is in codes, newest first, and the list is empty when none has arrived. Each entry has message (the full SMS text), pin (the code we found in it, or an empty string), fromNumber (the sender, when known) and createdAt (when it arrived). The sms_received webhook sends the same text the moment it arrives.
+Status Values
+Status	Description	Your balance
+PENDING	The number is still being prepared	Charged, not settled yet
+RESERVED	Number active, waiting for SMS. After endTime it is being closed - check again shortly	Charged, not settled yet
+COMPLETED	SMS received	The charge stands
+FLAGGED	Number was flagged/cancelled	amount credited back
+TIMEOUT	Number expired without receiving SMS	amount credited back automatically
+ℹ
+Charged or refunded?
+Read status: TIMEOUT and FLAGGED mean the request's amount is back in your balance, and COMPLETED means an SMS arrived and the charge stands. A request still RESERVED after its endTime is being closed, normally within 2 minutes. One exception: a reuse window (reuseCounter 1 or more) that gets no SMS ends COMPLETED, and any reuse fee is credited back.
+messageCounter, if you see it, is an internal counter of our own checks on the request, not the number of messages - use codes instead.
+200 OK - NO SMS ARRIVED, AMOUNT CREDITED BACK
+{
+  "success": true,
+  "data": {
+    "_id": "697a8d4f8130528198e0c0eb",
+    "serviceName": "Airbnb",
+    "number": "+13130001234",
+    "status": "TIMEOUT",
+    "amount": 0.2,
+    "numberType": "STR",
+    "reuseCounter": 0,
+    "endTime": "2026-01-28T22:41:12.104Z",
+    "codes": []
+  },
+  "message": "Service request retrieved successfully"
+}
+Webhooks
+Configure a webhook URL to receive real-time notifications about events - in your dashboard, or over the API with the /webhook endpoints under Account above.
+🔄
+Webhook Retry Policy
+Answer with any 2xx status to confirm delivery. If your endpoint times out, cannot be reached, or answers 5xx, 408, 425 or 429, the webhook is retried up to 5 times, about 30 seconds apart. Any other 4xx answer (for example 400 or 404) is taken as a deliberate refusal and is not retried.
+sms_received
+Triggered when an SMS is received on a purchased number.
+WEBHOOK PAYLOAD
+{"event": "sms_received", "timestamp": "2026-01-28T22:57:35.001Z", "requestId": "697a90d25ef1873ef44f48bc", "serviceId": "697139f7fe5460ddc2f27214", "number": "+13130001234", "message": "Your Airbnb verification code is 2200."}
+number_purchased
+Sent when a number is bought.
+WEBHOOK PAYLOAD
+{"event": "number_purchased", "timestamp": "2026-01-28T22:42:26.452Z", "requestId": "697a90d25ef1873ef44f48bc", "serviceId": "697139f7fe5460ddc2f27214", "number": "+13130001234", "message": ""}
+number_flagged
+Triggered when a number is flagged/cancelled.
+WEBHOOK PAYLOAD
+{"event": "number_flagged", "timestamp": "2026-01-28T22:42:25.673Z", "requestId": "697a8d4f8130528198e0c0eb", "serviceId": "697a8d4f8130528198e0c0f4", "number": "+13130001234", "message": ""}
+number_reused
+Triggered when a number is reused.
+WEBHOOK PAYLOAD
+{"event": "number_reused", "timestamp": "2026-01-28T21:50:36.765Z", "requestId": "697a82bf27787d2db20a29a0", "serviceId": "697a82c127787d2db20a29a6", "number": "+13130001234", "message": ""}
+number_renewed
+Triggered when an LTR number is automatically renewed. Contains the new request ID which must be used for future API calls.
+WEBHOOK PAYLOAD
+{"event": "number_renewed", "timestamp": "2026-03-09T21:39:19.195Z", "requestId": "69af3e07d317de1936d907fa", "serviceId": "697139f4fe5460ddc2f271b2", "number": "+13130001234", "message": "", "oldRequestId": "69af3a8246b1683d46342bcc", "serviceName": "Chalkboard", "amount": 0.7, "newExpiresAt": "2026-03-12T21:38:42.212Z"}
+sms_blocked
+Triggered when an inbound SMS arrives on one of your rented numbers but does not match the service the number was rented for. The SMS is not credited to your request and not delivered to you; this event tells you it happened so you can adjust your matching / detection logic.
+WEBHOOK PAYLOAD
+{"event": "sms_blocked", "timestamp": "2026-05-12T18:04:01.211Z", "requestId": "6a1f3e4c4a8f9d1b2c7f0e23", "serviceId": "697139f7fe5460ddc2f27214", "number": "+13130001234", "blockedService": "Discord", "matchType": "keyword", "matchedValue": "discord", "message": ""}
+balance_low
+Team tools only, and only after you tick "Also send to my webhook" under Spending heads-up on the Team members page. Triggered when your balance falls below the alert level you set on the Refill Credits page. At most once a day.
+WEBHOOK PAYLOAD
+{"event": "balance_low", "timestamp": "2026-10-31T09:12:44.120Z", "message": "Balance is $18.40, below $25.00", "balance": 18.4, "threshold": 25}
+team_member_spend
+Team tools only, and only after you tick "Also send to my webhook" under Spending heads-up on the Team members page. Triggered when a team member has spent the share of their daily cap you chose there. At most once per member per day (UTC).
+WEBHOOK PAYLOAD
+{"event": "team_member_spend", "timestamp": "2026-10-31T14:03:10.552Z", "message": "alice has spent $40.00 today, 80% of their $50.00 daily cap.", "username": "alice", "spentToday": 40, "dailySpendLimit": 50, "percentUsed": 80}
+Webhook Payload Fields
+event
+string
+Event type (sms_received, number_purchased, etc.)
+timestamp
+string
+ISO 8601 timestamp of the event
+requestId
+string
+Ordered number's request ID (new ID for renewals)
+serviceId
+string
+Website name's service ID
+number
+string
+The phone number
+message
+string
+SMS content (only for sms_received)
+oldRequestId
+string
+Previous request ID (only for number_renewed)
+serviceName
+string
+Service name (only for number_renewed)
+amount
+number
+Amount charged (only for number_renewed)
+newExpiresAt
+string
+New expiration date (only for number_renewed)
+blockedService
+string
+Service the SMS was for (only for sms_blocked)
+matchType
+string
+How the block was detected: "keyword" or "exact_pattern" (only for sms_blocked)
+matchedValue
+string
+The keyword or pattern that matched (only for sms_blocked)
+balance
+number
+Your balance (only for balance_low)
+threshold
+number
+Your alert level (only for balance_low)
+username
+string
+Team member username (only for team_member_spend)
+spentToday
+number
+Spent today, UTC (only for team_member_spend)
+dailySpendLimit
+number
+The member daily cap (only for team_member_spend)
+percentUsed
+number
+Percent of the cap used (only for team_member_spend)
+Terms
+·
+Privacy
+·
+Refund
+·
+AML
+·
+© 2019-2026 PVADeals. All rights reserved.

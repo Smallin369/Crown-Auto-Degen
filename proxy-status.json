@@ -1,0 +1,225 @@
+{
+  "gate2.elusive.sh": {
+    "ok": 1798197412031,
+    "bad": 0
+  },
+  "bt-6b57a351": {
+    "ok": 1798217471950,
+    "bad": 0
+  },
+  "bt-67cfa486": {
+    "lat": 1.876148,
+    "latTs": 1798213445337
+  },
+  "bt-5c6d0488": {
+    "lat": 1.279245,
+    "latTs": 1798213446704
+  },
+  "bt-74a16b1d": {
+    "ok": 1798216181297,
+    "bad": 0,
+    "lat": 2.206588,
+    "latTs": 1798217068758
+  },
+  "bt-2cf3b810": {
+    "lat": 1.682467,
+    "latTs": 1798213449750
+  },
+  "bt-fe021c34": {
+    "lat": 1.613806,
+    "latTs": 1798213451431
+  },
+  "bt-acd94c1a": {
+    "ok": 1798215854025,
+    "bad": 0,
+    "lat": 1.408652,
+    "latTs": 1798216171459
+  },
+  "bt-7b15104f": {
+    "bad": 1798216173565,
+    "msg": "Command failed: curl -s -m 20 --socks5-hostname proxy.bottingtools.com:1337 -U caiusdollar_pool-custom_type-high_country",
+    "lat": 1.079999,
+    "latTs": 1798217069891
+  },
+  "bt-1c045469": {
+    "ok": 1798217080777,
+    "bad": 0,
+    "lat": 1.360978,
+    "latTs": 1798217463415
+  },
+  "gate1.elusive.sh": {
+    "ok": 1798213465081,
+    "bad": 0
+  },
+  "bt-f5357f02": {
+    "ok": 1798235714070,
+    "bad": 0,
+    "lat": 1.159552,
+    "latTs": 1798236314153
+  },
+  "bt-7ec13350": {
+    "ok": 1798256622902,
+    "bad": 0
+  },
+  "bt-543e57cd": {
+    "lat": 3.700566,
+    "latTs": 1798219540713,
+    "bad": 1798237202811,
+    "msg": "curl health check failed"
+  },
+  "bt-43d51de9": {
+    "ok": 1798236321676,
+    "bad": 0
+  },
+  "bt-5dbf7a31": {
+    "lat": 1.737174,
+    "latTs": 1798219544497
+  },
+  "bt-b062d95a": {
+    "lat": 1.737461,
+    "latTs": 1798219546342
+  },
+  "bt-3d65f0cf": {
+    "lat": 1.88467,
+    "latTs": 1798219548281
+  },
+  "bt-0028b3b1": {
+    "lat": 2.560741,
+    "latTs": 1798219550901,
+    "bad": 1798238802062,
+    "msg": "curl health check failed"
+  },
+  "bt-32c06227": {
+    "lat": 2.747086,
+    "latTs": 1798219553719
+  },
+  "bt-676ec4de": {
+    "lat": 1.839801,
+    "latTs": 1798219555615,
+    "bad": 1798235793784,
+    "msg": "curl health check failed"
+  },
+  "bt-c8a75fa9": {
+    "lat": 2.979623,
+    "latTs": 1798219558648,
+    "bad": 1798221948774,
+    "msg": "curl health check failed"
+  },
+  "bt-5aeab870": {
+    "lat": 3.499422,
+    "latTs": 1798219562212,
+    "bad": 1798221787560,
+    "msg": "curl health check failed"
+  },
+  "bt-5262cffa": {
+    "lat": 4.422518,
+    "latTs": 1798219566695
+  },
+  "bt-986488f9": {
+    "lat": 2.066694,
+    "latTs": 1798219568823
+  },
+  "bt-3bd2855c": {
+    "lat": 1.68965,
+    "latTs": 1798219570587
+  },
+  "bt-a234c406": {
+    "lat": 4.154295,
+    "latTs": 1798219574803,
+    "bad": 1798237208896,
+    "msg": "curl health check failed"
+  },
+  "bt-2bffb709": {
+    "lat": 3.65841,
+    "latTs": 1798219578510
+  },
+  "bt-a61670ad": {
+    "bad": 1798256617259,
+    "msg": "Command failed: curl -s -m 20 --socks5-hostname proxy.bottingtools.com:1337 -U caiusdollar_pool-custom_type-high_country",
+    "lat": 2.240789,
+    "latTs": 1798256934853
+  },
+  "bt-1c6ca55b": {
+    "ok": 1798257488247,
+    "bad": 0,
+    "lat": 5.364564,
+    "latTs": 1798257724667
+  },
+  "bt-c23bf5c7": {
+    "ok": 1798257737707,
+    "bad": 1798258640303,
+    "msg": "curl health check failed"
+  },
+  "bt-24a3bd07": {
+    "lat": 1.821451,
+    "latTs": 1798256584941
+  },
+  "bt-6f036dd9": {
+    "lat": 1.415371,
+    "latTs": 1798256586413
+  },
+  "bt-1b59f5b0": {
+    "lat": 1.855614,
+    "latTs": 1798256588321
+  },
+  "bt-687c97d5": {
+    "lat": 1.365159,
+    "latTs": 1798256589748
+  },
+  "bt-35cf384e": {
+    "lat": 1.391518,
+    "latTs": 1798256591205
+  },
+  "bt-c3b2f37b": {
+    "lat": 1.625605,
+    "latTs": 1798256592890
+  },
+  "bt-756e076f": {
+    "lat": 2.036521,
+    "latTs": 1798256595760
+  },
+  "bt-81e71e16": {
+    "lat": 1.390983,
+    "latTs": 1798256604679
+  },
+  "bt-7ae97adc": {
+    "lat": 2.986617,
+    "latTs": 1798256607725
+  },
+  "bt-4948daba": {
+    "ok": 1798256625093,
+    "bad": 0,
+    "lat": 1.285352,
+    "latTs": 1798256939026
+  },
+  "bt-63b97639": {
+    "lat": 1.557601,
+    "latTs": 1798256610309
+  },
+  "bt-ee7d6712": {
+    "lat": 1.11807,
+    "latTs": 1798256611490
+  },
+  "bt-f2101a23": {
+    "lat": 1.836715,
+    "latTs": 1798256613389
+  },
+  "bt-3ea48f62": {
+    "lat": 1.873749,
+    "latTs": 1798256615322
+  },
+  "bt-9d987a48": {
+    "lat": 1.096294,
+    "latTs": 1798256937682,
+    "bad": 1798258641280,
+    "msg": "curl health check failed"
+  },
+  "bt-1c24a5fd": {
+    "bad": 1798258643284,
+    "msg": "curl health check failed"
+  },
+  "bt-f9f4c8c9": {
+    "bad": 1798258644082,
+    "msg": "curl health check failed"
+  }
+}

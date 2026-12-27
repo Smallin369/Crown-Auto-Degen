@@ -1,0 +1,10 @@
+captures/
+card-results/
+shots/
+profiles/
+sdk-cache/
+logs/
+state/
+node_modules/
+*.log
+.DS_Store

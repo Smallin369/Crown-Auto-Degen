@@ -1,0 +1,10 @@
+{
+  "name": "crowncoins-automation",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "inspect": "NODE_PATH=/usr/local/lib/node_modules node inspect.mjs",
+    "signup": "NODE_PATH=/usr/local/lib/node_modules node signup.mjs"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "firstName": "John",
+  "lastName": "Test",
+  "dobMonth": "5",
+  "dobDay": "14",
+  "dobYear": "1990",
+  "email": "cge3706spf1@bwmyga.com",
+  "password": "Probe123!xyz",
+  "street": "123 Main St",
+  "city": "Austin",
+  "state": "TX",
+  "zip": "78701",
+  "country": "US",
+  "title": "Mr"
+}
