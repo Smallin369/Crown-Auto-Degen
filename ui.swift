@@ -1425,12 +1425,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
                         self?.appendLog("zerofraud link delivered for \(sr.email)", tag: sr.idx)
                     } else if line.hasPrefix("ERR ") {
                         self?.appendLog("zerofraud: \(line)", tag: sr.idx)
-                        if let link = self?.promptText("Confirmation link", message: "Paste the verification link sent to \(sr.email)", placeholder: "https://crowncoinscasino.com/auth/action?…") {
-                            sr.stdin?.write((link + "\n").data(using: .utf8)!)
-                            sr.row.showLink = false
-                            sr.row.statusL.stringValue = "link sent"
-                            sr.row.statusL.textColor = C.accent
-                        }
+                        self?.respawnAfterNoLink(sr)   // verification link never arrived → close+delete + fresh mailbox (no modal prompt)
                     }
                 }
             }
@@ -1515,6 +1510,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         beginSession(sessions.count, email)
     }
 
+    /// zerofraud never delivered the verification link → close + delete THIS session and start a fresh one (new mailbox).
+    func respawnAfterNoLink(_ sr: SessionRun) {
+        if stoppedByUser { return }
+        appendLog("verification link not received for \(sr.email) — closing + deleting the session, starting a new one", tag: sr.idx)
+        sr.proc?.terminate()
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        p.arguments = ["node", "tools/close-profile.mjs", sr.email]
+        p.currentDirectoryURL = root
+        let out = Pipe(); p.standardOutput = out; p.standardError = out
+        p.terminationHandler = { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let old = self.sessions.firstIndex(where: { $0.email == sr.email }) {
+                    self.sessions.remove(at: old)
+                }
+                self.canvas.clearRows()
+                for s2 in self.sessions { if let r = s2.row { self.canvas.addRow(r) } }
+                var newEmail: String? = nil
+                if !self.zfKey.isEmpty {
+                    newEmail = self.zfQuickEmail()
+                    if let e = newEmail { self.appendLog("zerofraud mailbox → \(e)") }
+                }
+                guard let em = newEmail else { self.appendLog("respawn skipped (no zerofraud mailbox)"); return }
+                self.spawnNewSession(em)
+            }
+        }
+        try? p.run()
+    }
+
     func respawnAfterDecline(_ sr: SessionRun) {
         if stoppedByUser { return }
         if sr.hasPurchased {
@@ -1564,6 +1589,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         appendLog("session #\(sr.idx) at goal — will respawn a new session when its window is closed", tag: sr.idx)
     }
 
+    func hasQueuedRebuy(_ email: String) -> Bool {
+        guard let d = try? Data(contentsOf: root.appendingPathComponent("rebuy-queue.json")),
+              let arr = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return false }
+        return arr.contains { ($0["email"] as? String) == email }
+    }
+
     func pollClosedWindows() {
         if stoppedByUser { return }
         if goalWindows.isEmpty { return }
@@ -1579,6 +1610,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             let running = Set(profs.compactMap { $0["profile_id"] as? String })
             DispatchQueue.main.async {
                 for (pid, email) in snapshot where !running.contains(pid) {
+                    // the backend worker restarts the profile (proxy switch / next rebuy) — that is NOT the user closing the
+                    // window: keep the goal watch and don't spawn a parallel session while a rebuy is queued for this email
+                    if self.hasQueuedRebuy(email) {
+                        self.appendLog("window closed for \(email) — backend rebuy queued → keep watching (no new session)")
+                        continue
+                    }
                     self.goalWindows.removeValue(forKey: pid)
                     // mark the finished row as closed
                     if let sr = self.sessions.first(where: { $0.email == email && $0.row.statusL.stringValue.contains("GOAL") }) {

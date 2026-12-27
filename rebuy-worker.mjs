@@ -29,8 +29,11 @@ const IDLE_EXIT_MS = 60_000;
 const TICK_MS = 1500;
 const nowSec = () => Math.round(Date.now() / 1000);
 /** Drop the queue entry for this email (finished / rescheduled). */
-function dropEntry(email) {
-  writeQueue(readQueue().filter((e) => e && e.email !== email));
+/** Drop the queue entry for this email — matched by fireAt so a NEW entry the flow queued while the run was finishing
+ *  is NOT deleted (it was deleting the freshly queued next rebuy → chain stopped after one success). */
+function dropEntry(email, fireAt) {
+  const same = (e) => e && e.email === email && (fireAt == null || Math.abs(Number(e.fireAt) - Number(fireAt)) < 2);
+  writeQueue(readQueue().filter((e) => !same(e)));
 }
 
 process.env.CC_REBUY_WORKER = '1';
@@ -93,7 +96,7 @@ function spawnRebuy(entry, card) {
     children.delete(entry.email);
     rebuyLog(`${entry.email} → rebuy run exited code=${code}`);
     if (code === 0) {
-      dropEntry(entry.email);   // the flow queued the next rebuy itself (success) or queued a reconciliation re-check
+      dropEntry(entry.email, entry.fireAt);   // only THIS entry — the flow already queued the next rebuy for the same email
       const why = declineReason(entry.email);
       if (why === 'pending-auth') {
         rebuyLog(`${entry.email} → intent still PENDING-AUTH — no new charge made; re-check queued by the flow`);
@@ -118,7 +121,7 @@ function spawnRebuy(entry, card) {
     const delay = backoffSeconds(attempts, rebuyConfig().retrySeconds);
     rebuyLog(`${entry.email} → rebuy technical failure (code ${code}, ${declineReason(entry.email) || 'no reason'}) — restarting profile on another proxy, retry in ${delay}s (attempt ${attempts})`);
     restartProfile(entry.email, { switchProxy: true, log: (m) => rebuyLog('  ' + m) });
-    dropEntry(entry.email);
+    dropEntry(entry.email, entry.fireAt);
     const q = readQueue();
     q.push({ email: entry.email, fireAt: nowSec() + delay, idx: q.length, attempts });   // unclaimed → a fresh worker can pick it up
     writeQueue(q);

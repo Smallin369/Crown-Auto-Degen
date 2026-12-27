@@ -462,5 +462,21 @@
     "org": "Comcast Cable Communications, LLC",
     "as": "AS7922 Comcast Cable Communications, LLC",
     "query": "98.34.200.73"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-c3b2f37bde896a60_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77092",
+    "lat": 29.8284,
+    "lon": -95.4696,
+    "timezone": "America/Chicago",
+    "isp": "T-Mobile USA, Inc.",
+    "org": "T-Mobile USA, Inc.",
+    "as": "AS21928 T-Mobile USA, Inc.",
+    "query": "172.56.24.50"
   }
 }
