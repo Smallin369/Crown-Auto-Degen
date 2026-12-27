@@ -162,3 +162,23 @@ Batch 5 (other proposals):
   → the page ticks `next $99.99 purchase in 4:58` + progress bar itself (1s in-page interval, no CDP traffic); at 0 it shows
   "due now, waiting for the worker…". Stuck state ticks elapsed seconds the same way (`{ since: stateSince }`).
 - Manual hold: HUD `manual` + "automation paused — release to resume"; manual release restores the current state's action text.
+
+## 2026-12-27 first successful validation run (09:11:13 START → 09:18:07 SUCCESS, card 1378, 105 SC)
+Log scan findings & fixes:
+- **Crown Jackpot popup iframe** (`game.crowncoinscasino.com/jackpot?dataTestId=jackpot-dialog-iframe`) renders fullscreen in a
+  transparent cover (z 9999) and SWALLOWED clicks on Personal Details COMPLETE SIGN UP (69 s stuck, hit-test = IFRAME).
+  `dismissJackpotPopup()` closes it via `[data-testid=jackpot-lobby-close]` inside the frame (fallback: pointer-events none on
+  the cover), called before detectState (throttled 4 s) + at each card purchase. Detection: any frame url matching /jackpot.
+- **Stacked dialogs**: detectState picked `store` while the small phone dialog sat on top (store hit-visible at its edges) →
+  `[store] picked $99.99` ×4 (~11 s). Fixed: prefer the candidate that owns its CENTRE point.
+- **76 s phone stall** (`[phone] SEND A CODE still disabled (tel="" checkbox=undefined)` 09:15:46→09:17:02): the Verification
+  dialog was up before its `input[type=tel][name=phone]` existed; humanPaste's loc.focus/press/fill waited Playwright's default
+  30 s each. Fixed: waitForFunction for the tel input (8 s) + explicit 2.5 s timeouts in humanPaste.
+- **35 s signup stall** between "Filled email" (09:11:48) and "CREATE ACCOUNT: clicked" (09:12:23): the reCAPTCHA token wait
+  loop ran 20 iterations but each page.evaluate on the busy page took >1 s → 35 s without the token ever appearing.
+  Fixed: wall-clock bounded (4 s cap).
+- **personal-details wait** after a reload: `first: had "null"` (dialog detected before inputs mounted) → waitForFunction
+  4 s → 10 s.
+- **billing** `submit -> true` then `submit -> false` on the next tick (dialog already closed) → counts as submitted now.
+- Confirmed live: HUD countdown works (`WAITING FOR NEXT BUY · next $99.99 purchase in 2:09`, progress bar 57%),
+  zerofraud link delivered in 3 s, payment intent/settle path intact.
