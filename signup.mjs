@@ -13,6 +13,7 @@ import { loadSettings, startProfileForAccount, startProfileWithFailover, stopPro
 import { runToGoal, humanPaste } from './lib/flow.mjs';
 import { saveRunState, appendSessionSummary } from './lib/runstate.mjs';
 import { ensureWorker } from './lib/rebuy.mjs';
+import { emitEvent } from './lib/events.mjs';
 
 const args = process.argv.slice(2);
 const getArg = (name, dflt) => {
@@ -506,6 +507,7 @@ async function main() {
   const maxProfiles = Number(getArg('--profile-tries', settings.signup?.profileAttempts || 3));
   let vis = null;
   let page = null;
+  let pageCtx = null;
   let result = null;
 
   // round-robin proxy across runs (so repeated accounts don't hammer the same IP)
@@ -532,7 +534,8 @@ async function main() {
       console.log(`  profile: ${vis.profile.id} | proxy: ${vis.proxy.name} | ip: ${vis.geo.query} (${vis.geo.city}, ${vis.geo.region} ${vis.geo.countryCode} / ${vis.geo.timezone})`);
       if (!(await waitForCdpPort(vis.port))) throw new Error('Vision CDP port did not come up: ' + vis.port);
       console.log(`  CDP port: ${vis.port}`);
-      ({ page } = await attach({ port: vis.port }));
+      ({ page, ctx: pageCtx } = await attach({ port: vis.port }));
+      if (process.env.CC_TRACE !== '0' && pageCtx) await pageCtx.tracing.start({ screenshots: true, snapshots: true }).catch(() => {});
     } catch (e) {
       // a profile that never exposes CDP (browser start hiccup / proxy) must not kill the whole session —
       // close + delete it and retry on the next proxy (counts against profileAttempts)
@@ -634,10 +637,15 @@ async function main() {
     try { fs.appendFileSync(flowLogPath, line + '\n'); } catch {}
   };
   try { fs.writeFileSync(flowLogPath, ''); } catch {}
+  const tFlow = Date.now();
+  const runId = tFlow.toString(36);
+  const ev = (event, f = {}) => emitEvent({ run: runId, email: profile.email, source: 'signup', event, ...f });
+  ev('run_start', { stage: 'signup_done', proxy: vis && vis.proxy ? vis.proxy.name : null });
   const fctx = {
     profile,
     settings,
     log: flowLog,
+    event: ev,
     persist: (c) =>
       saveRunState(profile.email, {
         folderId: vis.folder.id,
@@ -650,6 +658,27 @@ async function main() {
   };
   const goal = await runToGoal(page, fctx);
   saveRunState(profile.email, { goal: Boolean(goal && goal.ok), goalInfo: goal, stage: goal && goal.ok ? 'goal' : 'paused' });
+  {
+    const purchaseOk = Boolean(goal && goal.cardPurchase && goal.cardPurchase.ok);
+    const atts = (goal && goal.cardPurchase && goal.cardPurchase.attempts) || [];
+    const lastAtt = atts[atts.length - 1];
+    ev('run_end', {
+      ok: Boolean(goal && goal.ok),
+      outcome: goal && goal.ok ? (goal.cardPurchase ? (purchaseOk ? 'SUCCESS' : goal.cardStuck ? 'PAYMENT_STUCK' : goal.cardDeclined ? 'DECLINED' : 'GOAL') : 'GOAL') : goal && goal.proxyFailed ? 'PROXY_FAILED' : goal && goal.paused ? 'PAUSED' : goal && goal.stalled ? 'STALLED' : 'FAILED',
+      purchaseOk,
+      cardLast4: lastAtt && lastAtt.card ? String(lastAtt.card).replace(/\D/g, '').slice(-4) : null,
+      reason: (lastAtt && !purchaseOk && lastAtt.reason) || null,
+      ms: Date.now() - tFlow,
+    });
+    if (pageCtx) {
+      if (purchaseOk) await pageCtx.tracing.stop().catch(() => {});
+      else {
+        const tp = path.join(ROOT, 'captures', `trace-${String(profile.email).replace(/[^a-zA-Z0-9@._+-]/g, '_')}-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`);
+        try { fs.mkdirSync(path.join(ROOT, 'captures'), { recursive: true }); await pageCtx.tracing.stop({ path: tp }); console.log('trace saved → ' + tp); }
+        catch { await pageCtx.tracing.stop().catch(() => {}); }
+      }
+    }
+  }
   const detailsOk = Boolean(goal && goal.ok);
   await shot(page, 'final');
   const finalURL = page.url();

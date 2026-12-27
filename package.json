@@ -5,6 +5,11 @@
   "private": true,
   "scripts": {
     "inspect": "NODE_PATH=/usr/local/lib/node_modules node inspect.mjs",
-    "signup": "NODE_PATH=/usr/local/lib/node_modules node signup.mjs"
+    "signup": "NODE_PATH=/usr/local/lib/node_modules node signup.mjs",
+    "verify-profile": "node tools/verify-profile.mjs",
+    "stats": "node tools/stats.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.58.2"
   }
 }

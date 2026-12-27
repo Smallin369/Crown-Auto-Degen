@@ -558,5 +558,37 @@
     "org": "AT&T Corp",
     "as": "AS7018 AT&T Enterprises, LLC",
     "query": "99.77.92.59"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-35cf384e23b71847_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77056",
+    "lat": 29.7495,
+    "lon": -95.4703,
+    "timezone": "America/Chicago",
+    "isp": "Comcast Cable Communications, LLC",
+    "org": "Comcast IP Services, L.L.C.",
+    "as": "AS7922 Comcast Cable Communications, LLC",
+    "query": "73.155.101.51"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-f2101a23d644c581_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77002",
+    "lat": 29.7539,
+    "lon": -95.359,
+    "timezone": "America/Chicago",
+    "isp": "AT&T Enterprises, LLC",
+    "org": "AT&T Internet Services",
+    "as": "AS7018 AT&T Enterprises, LLC",
+    "query": "99.53.253.217"
   }
 }

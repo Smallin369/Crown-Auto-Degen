@@ -14,6 +14,7 @@ import { loadProfile } from './lib/ls.mjs';
 import { runToGoal } from './lib/flow.mjs';
 import { loadRunState, saveRunState, latestRunState, listRunStates, appendSessionSummary } from './lib/runstate.mjs';
 import { ensureWorker } from './lib/rebuy.mjs';
+import { emitEvent } from './lib/events.mjs';
 
 const args = process.argv.slice(2);
 const getArg = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -30,6 +31,9 @@ const email = state.email;
 const profile = state.profileDetails || loadProfile();
 const logFile = path.join(ROOT, 'flow-resume.log');
 const tStart = Date.now();
+const runId = tStart.toString(36);
+const ev = (event, f = {}) => emitEvent({ run: runId, email, source: 'resume', event, ...f });
+ev('run_start', { stage: state.stage || null, proxy: state.proxy || null });
 const log = (m) => { const line = `${new Date().toISOString().slice(11, 19)} ${m}`; console.log(m); try { fs.appendFileSync(logFile, line + '\n'); } catch {} };
 
 log(`resuming ${email} | saved stage=${state.stage || '?'} tutorialDone=${state.flags?.tutorialDone} phone=${state.flags?.phoneVerified} billing=${state.flags?.billingSubmitted}`);
@@ -114,6 +118,9 @@ for (let i = 0; i < 4 && !browser; i++) {
   catch (e) { if (i === 3) throw e; await sleep(800); }
 }
 const ctx0 = browser.contexts()[0];
+// Playwright trace kept only on FAILURE (captures/trace-<email>-<ts>.zip) — evidence bundle for post-mortems
+const traceOn = process.env.CC_TRACE !== '0';
+if (traceOn) await ctx0.tracing.start({ screenshots: true, snapshots: true }).catch(() => {});
 let page = ctx0.pages().find((p) => /crowncoinscasino\.com/.test(p.url())) || ctx0.pages().find((p) => !/^chrome:\/\//.test(p.url()));
 if (!page) {
   page = await ctx0.newPage();
@@ -135,6 +142,7 @@ const fctx = {
   topupSC: state.flags?.topupSC ?? null,
   done: Boolean(state.flags?.done),
   payment: state.payment || null,   // durable payment intent → reconciliation instead of blind resubmission
+  event: ev,
   persist: (c) =>
     saveRunState(email, { folderId: state.folderId, profileId, proxy: state.proxy, ip: state.ip, profileDetails: profile, ctx: c }),
 };
@@ -142,6 +150,27 @@ const fctx = {
 const goal = await runToGoal(page, fctx);
 saveRunState(email, { goal: Boolean(goal && goal.ok), goalInfo: goal, stage: goal && goal.ok ? 'goal' : goal.paused ? 'paused' : 'failed' });
 log('GOAL ' + JSON.stringify(goal));
+{
+  const purchaseOk = Boolean(goal && goal.cardPurchase && goal.cardPurchase.ok);
+  const atts = (goal && goal.cardPurchase && goal.cardPurchase.attempts) || [];
+  const lastAtt = atts[atts.length - 1];
+  ev('run_end', {
+    ok: Boolean(goal && goal.ok),
+    outcome: goal && goal.ok ? (goal.cardPurchase ? (purchaseOk ? 'SUCCESS' : goal.cardStuck ? 'PAYMENT_STUCK' : goal.cardDeclined ? 'DECLINED' : 'GOAL') : 'GOAL') : goal && goal.proxyFailed ? 'PROXY_FAILED' : goal && goal.paused ? 'PAUSED' : goal && goal.stalled ? 'STALLED' : 'FAILED',
+    purchaseOk,
+    cardLast4: lastAtt && lastAtt.card ? String(lastAtt.card).replace(/\D/g, '').slice(-4) : null,
+    reason: (lastAtt && !purchaseOk && lastAtt.reason) || null,
+    ms: Date.now() - tStart,
+  });
+  if (traceOn) {
+    if (purchaseOk) await ctx0.tracing.stop().catch(() => {});
+    else {
+      const tracePath = path.join(ROOT, 'captures', `trace-${String(email).replace(/[^a-zA-Z0-9@._+-]/g, '_')}-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`);
+      try { fs.mkdirSync(path.join(ROOT, 'captures'), { recursive: true }); await ctx0.tracing.stop({ path: tracePath }); log('trace saved → ' + tracePath); }
+      catch { await ctx0.tracing.stop().catch(() => {}); }
+    }
+  }
+}
 const outcome = goal.ok && goal.cardPurchase && goal.cardPurchase.ok ? 'SUCCESS' : goal.cardStuck ? 'PAYMENT_STUCK' : goal.cardDeclined ? 'DECLINED' : goal.ok ? 'GOAL' : goal.proxyFailed ? 'PROXY_FAILED' : goal.paused ? 'PAUSED' : goal.stalled ? 'STALLED_RESTART' : 'FAILED';
 appendSessionSummary({ email, outcome, attempts: goal.cardPurchase && goal.cardPurchase.attempts, scBalance: goal.scBalance ?? fctx.scBalance, proxy: state.proxy, durationSec: (Date.now() - tStart) / 1000 });
 process.exit(goal.ok ? (goal.cardStuck ? 5 : goal.cardDeclined ? 4 : 0) : goal.proxyFailed ? 5 : goal.stalled ? 5 : goal.paused ? 3 : 2);

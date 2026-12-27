@@ -1733,5 +1733,89 @@
       "timezone": "America/Chicago"
     },
     "finishedAt": "2026-12-27T03:05:20.084Z"
+  },
+  {
+    "email": "myuixsf@friendsofcampfloyd.org",
+    "firstName": "Raymond",
+    "lastName": "Cartner",
+    "title": "Mr",
+    "dob": "03/31/2001",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 9605",
+            "ok": false,
+            "reason": "retryable-failure"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 2,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 2,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "fae06887-d35b-4975-a38c-bcc9acb10362",
+      "proxy": "bt-35cf384e",
+      "ip": "73.155.101.51",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T03:31:01.804Z"
+  },
+  {
+    "email": "xuvccnm43@galuba.net",
+    "firstName": "Raymond",
+    "lastName": "Cartner",
+    "title": "Mr",
+    "dob": "03/31/2001",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": true,
+        "attempts": [
+          {
+            "card": "•••• 0849",
+            "ok": true
+          }
+        ]
+      },
+      "cardDeclined": false,
+      "cardStuck": false,
+      "scBalance": 106.87,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 106.87,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "9ca6f79c-fda9-496c-822d-5d4c569676a9",
+      "proxy": "bt-c3b2f37b",
+      "ip": "172.56.24.50",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T03:34:35.031Z"
   }
 ]
