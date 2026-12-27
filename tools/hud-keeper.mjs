@@ -179,23 +179,32 @@ async function pollKillRequests() {
 }
 
 let busy = false;
+let busySince = 0;
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('keeper timeout')), ms))]);
 async function tick() {
-  if (busy) return;
+  if (busy) {
+    if (Date.now() - busySince < 45000) return;   // watchdog: a hung CDP call must not freeze the keeper forever
+    log('watchdog: tick stuck >45s — resetting');
+    for (const port of [...attached.keys()]) detach(port);
+  }
   busy = true;
+  busySince = Date.now();
   try {
-    await pollKillRequests();
+    await withTimeout(pollKillRequests(), 25000).catch(() => {});
     const profs = await listPorts();
     if (profs === null) return;
     for (const p of profs) portProfile.set(p.port, p.profileId);
     const ports = new Set(profs.map((p) => p.port));
     for (const port of ports) {
-      if (!attached.has(port)) await attachPort(port);
+      if (!attached.has(port)) await withTimeout(attachPort(port), 15000).catch(() => {});
       else {
         // connection still alive? re-hook if a page navigated while we were disconnected
         const e = attached.get(port);
         try {
           if (e.browser && e.browser.isConnected()) {
-            for (const ctx of e.browser.contexts()) for (const pg of ctx.pages()) await hookPage(pg, port);
+            await withTimeout((async () => {
+              for (const ctx of e.browser.contexts()) for (const pg of ctx.pages()) await hookPage(pg, port);
+            })(), 10000).catch(() => {});
           } else detach(port);
         } catch {}
       }
@@ -203,7 +212,7 @@ async function tick() {
     // detach ports that are no longer running
     for (const port of [...attached.keys()]) if (!ports.has(port)) detach(port);
   } catch {}
-  busy = false;
+  finally { busy = false; }
 }
 
 log(`started (pid ${process.pid})`);

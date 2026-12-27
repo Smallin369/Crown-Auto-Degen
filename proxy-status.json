@@ -236,20 +236,20 @@
     "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-143adee9": {
-    "ok": 1798374831356,
-    "bad": 0
+    "ok": 1798374953439,
+    "bad": 0,
+    "lat": 1.453119,
+    "latTs": 1798375176665
   },
   "bt-8f319847": {
-    "bad": 1798366158892,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
-    "lat": 1.507926,
-    "latTs": 1798366227884
+    "ok": 1798375761863,
+    "bad": 0
   },
   "bt-7932897c": {
-    "bad": 1798366161819,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
-    "lat": 1.341709,
-    "latTs": 1798366227884
+    "ok": 1798375477876,
+    "bad": 0,
+    "lat": 2.201686,
+    "latTs": 1798375753087
   },
   "bt-e490069f": {
     "bad": 1798366154693,

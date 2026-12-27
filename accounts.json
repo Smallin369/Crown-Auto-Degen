@@ -2424,5 +2424,132 @@
       "timezone": "America/Chicago"
     },
     "finishedAt": "2026-12-27T11:29:24.674Z"
+  },
+  {
+    "email": "uekqtwk@carpetcrafters.net",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 1476",
+            "ok": false,
+            "reason": "retryable-failure"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 2.5,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 2.5,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "cc6a7982-6470-4771-85ed-44265b7ac7bc",
+      "proxy": "bt-143adee9",
+      "ip": "98.34.137.172",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T12:39:29.056Z"
+  },
+  {
+    "email": "cxahoamha@detailbuilders.net",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 3127",
+            "ok": false,
+            "reason": "retryable-failure"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 64504.31,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 64504.31,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "c47e98be-7db5-46b7-92e7-97da33dd38b9",
+      "proxy": "bt-8f319847",
+      "ip": "73.55.156.122",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T12:44:04.232Z"
+  },
+  {
+    "email": "pcuszxvzh@fivemillventures.com",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": true,
+        "attempts": [
+          {
+            "card": "•••• 1496",
+            "ok": true
+          }
+        ]
+      },
+      "cardDeclined": false,
+      "cardStuck": false,
+      "scBalance": 107.5,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 107.5,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "7de9990f-130a-449f-af7b-c10bcd179a1d",
+      "proxy": "bt-7932897c",
+      "ip": "98.197.139.41",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T12:49:06.495Z"
   }
 ]
