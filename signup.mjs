@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { spawn, spawnSync } from 'node:child_process';
-import { attach, promptProfile, loadProfile, ask, logAccount, sleep, ROOT, cdpAlive, cdpURL, positionWindow } from './lib/ls.mjs';
+import { attach, promptProfile, loadProfile, ask, logAccount, sleep, ROOT, cdpAlive, cdpURL, positionWindow, windowArgs } from './lib/ls.mjs';
 import { loadSettings, startProfileForAccount, startProfileWithFailover, stopProfileForAccount, waitForCdpPort } from './lib/vision.mjs';
 import { runToGoal, humanPaste } from './lib/flow.mjs';
 import { saveRunState, appendSessionSummary } from './lib/runstate.mjs';
@@ -530,7 +530,8 @@ async function main() {
     }
     console.log(`\nStarting Vision profile (try ${ptry}/${maxProfiles}) ... proxy=${useProxy || settings.proxy.active}`);
     try {
-      vis = await startProfileWithFailover(settings, profile.email, { proxyName: useProxy, log: (m) => console.log('  [proxy] ' + m) });
+      const wArgs = slot >= 0 && getArg('--tile', '1') !== '0' ? windowArgs(slot, slots) : [];
+      vis = await startProfileWithFailover(settings, profile.email, { proxyName: useProxy, log: (m) => console.log('  [proxy] ' + m), args: wArgs });
       console.log(`  folder: ${vis.folder.folder_name} (${vis.folder.id})`);
       console.log(`  profile: ${vis.profile.id} | proxy: ${vis.proxy.name} | ip: ${vis.geo.query} (${vis.geo.city}, ${vis.geo.region} ${vis.geo.countryCode} / ${vis.geo.timezone})`);
       if (!(await waitForCdpPort(vis.port))) throw new Error('Vision CDP port did not come up: ' + vis.port);

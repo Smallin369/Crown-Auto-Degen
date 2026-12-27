@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 import { loadSettings, ROOT, ensureProfileForAccount, startProfileWithFailover } from './lib/vision.mjs';
 import { loadProfile } from './lib/ls.mjs';
 import { runToGoal } from './lib/flow.mjs';
+import { positionWindow } from './lib/ls.mjs';
 import { loadRunState, saveRunState, latestRunState, listRunStates, appendSessionSummary } from './lib/runstate.mjs';
 import { ensureWorker } from './lib/rebuy.mjs';
 import { emitEvent } from './lib/events.mjs';
@@ -90,10 +91,14 @@ if (running === null) {
 }
 
 let run = running.find((p) => p.profile_id === profileId);
+// every window lives in its OWN quarter of the 2x2 grid: slot = how many OTHER profiles are already running
+const GRID_SLOTS = Number(process.env.CC_GRID_SLOTS || 4);
+const gridSlot = () => Math.min(GRID_SLOTS - 1, (running || []).filter((p) => p.profile_id !== profileId).length);
 if (!run) {
   log(`Vision profile ${profileId.slice(0, 8)} is not running -> starting it ...`);
   try {
-    const started = await startProfileWithFailover(settings, email, { proxyName: state.proxy, log: (m) => log('  [proxy] ' + m) });
+    const wArgs = (await import('./lib/ls.mjs')).windowArgs(gridSlot(), GRID_SLOTS);
+    const started = await startProfileWithFailover(settings, email, { proxyName: state.proxy, log: (m) => log('  [proxy] ' + m), args: wArgs });
     profileId = started.profile.id;
     state.profileId = profileId;
     state.proxy = started.proxy.name;
@@ -127,6 +132,7 @@ if (!page) {
   await page.goto('https://crowncoinscasino.com/', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
 }
 
+try { if (process.env.CC_TILE !== '0') await positionWindow(page, gridSlot(), GRID_SLOTS); } catch {}
 const fctx = {
   profile,
   settings,

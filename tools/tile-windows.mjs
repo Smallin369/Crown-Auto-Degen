@@ -11,6 +11,7 @@ import { positionWindow, desktopBounds } from '../lib/ls.mjs';
 
 const args = process.argv.slice(2);
 const watch = args.includes('--watch');
+const TOTAL = Number((args.find((a) => a.startsWith('--slots=')) || '').split('=')[1] || 4);   // fixed grid: 4 quarters
 const s = loadSettings();
 const token = s.vision.token;
 const localBase = s.vision.localBase;
@@ -41,8 +42,8 @@ async function tileAll() {
       const ctx = browser.contexts()[0];
       const page = ctx.pages().find((pg) => !/^chrome:\/\//.test(pg.url())) || ctx.pages()[0];
       if (!page) continue;
-      const r = await positionWindow(page, slot, profs.length);
-      console.log(`  slot ${slot}/${profs.length} port ${p.port} → ${JSON.stringify(r.requested || r)}${r.error ? ' (fallback: ' + r.error + ')' : ''}`);
+      const r = await positionWindow(page, slot, TOTAL);
+      console.log(`  slot ${slot}/${TOTAL} port ${p.port} → ${JSON.stringify(r.requested || r)}${r.error ? ' (fallback: ' + r.error + ')' : ''}`);
     } catch (e) {
       console.log(`  port ${p.port} error: ${String(e.message || e).slice(0, 90)}`);
     } finally {
@@ -104,7 +105,7 @@ async function enforce() {
   const ports = profs.map((p) => p.port);
   for (const p of [...attached.keys()]) if (!ports.includes(p)) { const e = attached.get(p); attached.delete(p); if (e?.browser) e.browser.close().catch(() => {}); }
   if (!profs.length) return;
-  const { cols, rows, scr } = await expectedFor(profs.length);
+  const { cols, rows, scr } = await expectedFor(TOTAL);
   let menuBar = 0;
   let i = 0;
   for (const p of profs) {
@@ -123,14 +124,14 @@ async function enforce() {
           menuBar = mb > 0 && mb <= 40 ? mb : 25;
         }
         const { windowId } = await client.send('Browser.getWindowForTarget');
-        const want = boundsFor(idx, profs.length, cols, rows, scr, menuBar);
+        const want = boundsFor(idx, TOTAL, cols, rows, scr, menuBar);
         const cur = (await client.send('Browser.getWindowBounds', { windowId })).bounds;
         const off = !cur || Math.abs((cur.left ?? -999) - want.left) > 4 || Math.abs((cur.top ?? -999) - want.top) > 4 ||
           Math.abs((cur.width ?? -999) - want.width) > 4 || Math.abs((cur.height ?? -999) - want.height) > 4 || cur.windowState !== 'normal';
         if (off) {
           await client.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } }).catch(() => {});
           await client.send('Browser.setWindowBounds', { windowId, bounds: want });
-          console.log(`${new Date().toISOString().slice(11, 19)} re-tiled slot ${idx}/${profs.length} port ${p.port} → ${JSON.stringify(want)}`);
+          console.log(`${new Date().toISOString().slice(11, 19)} re-tiled slot ${idx}/${TOTAL} port ${p.port} → ${JSON.stringify(want)}`);
         }
       } finally { await client.detach().catch(() => {}); }
     } catch {}
