@@ -141,9 +141,13 @@ async function verifyOne({ email, folderId, profileId, state }) {
     add('platform windows', /win/i.test(res.platform || ''), res.platform, 'Win32');
     if (geo?.timezone) add('timezone matches proxy geo', res.timezone === geo.timezone, res.timezone, geo.timezone);
     if (geo?.countryCode) {
-      const want = String(geo.countryCode).toLowerCase();
-      const okLang = (res.languages || []).some((l) => String(l).toLowerCase().startsWith(want));
-      add('navigator.languages matches geo country', okLang, (res.languages || []).join(','), `${want}-*`);
+      const want = String(geo.countryCode).toUpperCase();
+      // navigator.languages look like ["en-US","en"] → the REGION subtag must match the geo country code
+      const okLang = (res.languages || []).some((l) => {
+        const m = String(l).match(/[-_]([A-Za-z]{2})$/);
+        return m && m[1].toUpperCase() === want;
+      });
+      add('navigator.languages region matches geo country', okLang, (res.languages || []).join(','), `*-${want}`);
     }
     if (geo?.query) {
       const leak = (res.webrtc || []).some((ip) => ip === geo.query);
