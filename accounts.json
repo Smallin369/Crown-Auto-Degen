@@ -1625,5 +1625,46 @@
       "timezone": "America/Chicago"
     },
     "finishedAt": "2026-12-26T04:12:19.707Z"
+  },
+  {
+    "email": "gzqroncrv51@hardcodedstudios.com",
+    "firstName": "Raymond",
+    "lastName": "Cartner",
+    "title": "Mr",
+    "dob": "03/31/2001",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": true,
+        "attempts": [
+          {
+            "card": "•••• 1378",
+            "ok": true
+          }
+        ]
+      },
+      "cardDeclined": false,
+      "cardStuck": false,
+      "scBalance": 107,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 107,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "b5fe3eb8-cb83-49e6-baf3-1a28edeec316",
+      "proxy": "bt-a61670ad",
+      "ip": "98.34.200.73",
+      "city": "Houston",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T01:18:07.815Z"
   }
 ]
