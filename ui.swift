@@ -79,6 +79,7 @@ final class Field: NSView {
         })
     }
     required init?(coder: NSCoder) { fatalError() }
+
     deinit { editingObs.forEach { NotificationCenter.default.removeObserver($0) } }
 
     var stringValue: String {
@@ -421,6 +422,10 @@ final class Canvas: NSView {
     let addrCheck = makeCheck("use card billing", target: nil, action: nil)
     let activeToggle = makeCheck("show active accounts", target: nil, action: nil)
     let cardsCountL = lbl("0 cards", size: 11, color: C.muted)
+    // streamer mode: frosted blur over the card / proxy panels so credentials are not visible on stream
+    let streamerCheck = makeCheck("streamer", target: nil, action: nil)
+    let cardsBlur = NSVisualEffectView()
+    let proxiesBlur = NSVisualEffectView()
     var rows: [SessionRow] = []
     let emptyL = lbl("no sessions yet — hit Start to spin up accounts", size: 11.5, color: C.muted)
 
@@ -446,6 +451,17 @@ final class Canvas: NSView {
         cardsCard.addSubview(cardsBox); cardsCard.addSubview(addrCheck); cardsCard.addSubview(cardsCountL)
         emailsCard.addSubview(emailsBox)
         activeCard.addSubview(activeBox)
+        for b in [cardsBlur, proxiesBlur] {
+            b.material = .hudWindow
+            b.blendingMode = .withinWindow
+            b.state = .active
+            b.wantsLayer = true
+            b.layer?.cornerRadius = 6
+            b.isHidden = true
+        }
+        cardsCard.addSubview(cardsBlur, positioned: .above, relativeTo: cardsBox)
+        proxiesCard.addSubview(proxiesBlur, positioned: .above, relativeTo: proxiesBox)
+        addSubview(streamerCheck)
 
         logCard.addSubview(logBox)
         for b in [startBtn, stopBtn, resumeBtn] { addSubview(b) }
@@ -456,9 +472,16 @@ final class Canvas: NSView {
         keepCheck.state = .on
         respawnCheck.state = .on
         activeToggle.state = .on
-        tileCheck.state = .off
+        tileCheck.state = .on
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    /// streamer mode: blur the card + proxy panels (frosted NSVisualEffectView over the text boxes)
+    func applyStreamer() {
+        let on = streamerCheck.state == .on
+        cardsBlur.isHidden = !on
+        proxiesBlur.isHidden = !on
+    }
 
     func setDetailRows(_ rows: [(String, NSView)]) {
         for it in detailItems { it.label.removeFromSuperview(); it.ctl.removeFromSuperview() }
@@ -635,6 +658,7 @@ final class Canvas: NSView {
         cardsCard.frame = NSRect(x: midX, y: topY, width: midW, height: cardsH)
         let cRowY = cardsH - 14 - 20
         cardsBox.frame = NSRect(x: 14, y: cardsCard.contentTop, width: innerM, height: max(30, cRowY - 8 - cardsCard.contentTop))
+        cardsBlur.frame = cardsBox.frame
         let ucbW = textWidth((addrCheck as? Toggle)?.labelText ?? "use card billing", font: NSFont.systemFont(ofSize: 12, weight: .medium)) + 44
         addrCheck.frame = NSRect(x: 14, y: cRowY, width: ucbW, height: 20)
         cardsCountL.frame = NSRect(x: 14 + innerM - 70, y: cRowY, width: 70, height: 20)
@@ -644,6 +668,7 @@ final class Canvas: NSView {
         let proxiesH = max(120, topH - cardsH - gap)
         proxiesCard.frame = NSRect(x: midX, y: proxiesY, width: midW, height: proxiesH)
         proxiesBox.frame = NSRect(x: 14, y: proxiesCard.contentTop, width: innerM, height: max(40, proxiesH - proxiesCard.contentTop - 46))
+        proxiesBlur.frame = proxiesBox.frame
         testBtn.frame = NSRect(x: 14, y: proxiesCard.bounds.height - 34, width: 104, height: 26)
 
         // ---------- active accounts (right column, toggleable) ----------
@@ -665,6 +690,8 @@ final class Canvas: NSView {
         seqCheck.frame = NSRect(x: qx + 56 + 54 + 16, y: actY + 7, width: seqW, height: 20)
         let buyW = textWidth((buyCardsCheck as? Toggle)?.labelText ?? "buy with cards", font: NSFont.systemFont(ofSize: 12, weight: .medium)) + 44
         buyCardsCheck.frame = NSRect(x: qx + 56 + 54 + 16 + seqW + 14, y: actY + 7, width: buyW, height: 20)
+        let stW = textWidth((streamerCheck as? Toggle)?.labelText ?? "streamer", font: NSFont.systemFont(ofSize: 12, weight: .medium)) + 44
+        streamerCheck.frame = NSRect(x: qx + 56 + 54 + 16 + seqW + 14 + buyW + 14, y: actY + 7, width: stW, height: 20)
 
         // ---------- auto-address toggle in the Details header ----------
 
@@ -1014,6 +1041,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         canvas.addrCheck.target = self; canvas.addrCheck.action = #selector(toggleAddrMode)
         canvas.seqCheck.target = self; canvas.seqCheck.action = #selector(uiStateChanged)
         canvas.buyCardsCheck.target = self; canvas.buyCardsCheck.action = #selector(uiStateChanged)
+        canvas.streamerCheck.target = self; canvas.streamerCheck.action = #selector(streamerChanged)
         canvas.testBtn.target = self; canvas.testBtn.action = #selector(testProxies)
         canvas.startBtn.target = self; canvas.startBtn.action = #selector(startSessions)
         canvas.stopBtn.target = self; canvas.stopBtn.action = #selector(stopAll)
@@ -1095,6 +1123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             "quantity": canvas.qtyField.stringValue,
             "cards": canvas.cardsBox.tv.string,
             "buyCards": canvas.buyCardsCheck.state == .on,
+            "streamer": canvas.streamerCheck.state == .on,
             "showActive": canvas.activeToggle.state == .on,
             "sequential": canvas.seqCheck.state == .on,
             "tile": canvas.tileCheck.state == .on,
@@ -1174,11 +1203,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         if let b = j["tile"] as? Bool { canvas.tileCheck.state = b ? .on : .off }
         if let b = j["keep"] as? Bool { canvas.keepCheck.state = b ? .on : .off }
         if let b = j["respawn"] as? Bool { canvas.respawnCheck.state = b ? .on : .off }
+        if let b = j["streamer"] as? Bool { canvas.streamerCheck.state = b ? .on : .off }
+        canvas.applyStreamer()
         if let b = j["useCardBilling"] as? Bool { canvas.addrCheck.state = b ? .on : .off }
         return true
     }
 
     @objc func uiStateChanged() { saveUiState() }
+    @objc func streamerChanged() { canvas.applyStreamer(); saveUiState() }
 
     // MARK: defaults / parsing
 
@@ -1669,9 +1701,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         let qtyRaw = Int(canvas.qtyField.stringValue.trimmingCharacters(in: .whitespaces)) ?? 0
         sequentialMode = canvas.seqCheck.state == .on
         totalSlots = qtyRaw > 0 ? qtyRaw : max(emails.count, 1)
-        if !sequentialMode && totalSlots > 2 {
-            appendLog("parallel mode capped to 2 sessions (proxy/CPU safety) — asked for \(totalSlots)")
-            totalSlots = 2
+        if !sequentialMode && totalSlots > 4 {
+            appendLog("parallel mode capped to 4 sessions (CPU safety) — asked for \(totalSlots)")
+            totalSlots = 4
         }
         plannedEmails = (0..<totalSlots).map { $0 < emails.count ? emails[$0] : nil }
         nextSlot = 0

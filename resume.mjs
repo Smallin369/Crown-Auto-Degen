@@ -143,6 +143,7 @@ const fctx = {
   done: Boolean(state.flags?.done),
   payment: state.payment || null,   // durable payment intent → reconciliation instead of blind resubmission
   event: ev,
+    streamer: (() => { try { return process.env.CC_STREAMER === '1' || JSON.parse(fs.readFileSync(path.join(ROOT, 'ui-state.json'), 'utf8')).streamer === true; } catch { return process.env.CC_STREAMER === '1'; } })(),
   persist: (c) =>
     saveRunState(email, { folderId: state.folderId, profileId, proxy: state.proxy, ip: state.ip, profileDetails: profile, ctx: c }),
 };
