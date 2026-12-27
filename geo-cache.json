@@ -494,5 +494,53 @@
     "org": "Windstream Communications LLC",
     "as": "AS7029 Windstream Communications LLC",
     "query": "174.130.237.178"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-ee7d67120c17d1ca_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77072",
+    "lat": 29.7009,
+    "lon": -95.5885,
+    "timezone": "America/Chicago",
+    "isp": "Comcast Cable Communications",
+    "org": "Comcast IP Services, L.L.C.",
+    "as": "AS7922 Comcast Cable Communications, LLC",
+    "query": "73.115.73.106"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-81e71e168291599d_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77015",
+    "lat": 29.7869,
+    "lon": -95.1759,
+    "timezone": "America/Chicago",
+    "isp": "Comcast Cable Communications",
+    "org": "Comcast IP Services, L.L.C.",
+    "as": "AS7922 Comcast Cable Communications, LLC",
+    "query": "73.6.222.177"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-1c24a5fde53af277_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77057",
+    "lat": 29.7422,
+    "lon": -95.4854,
+    "timezone": "America/Chicago",
+    "isp": "T-Mobile USA, Inc.",
+    "org": "T-Mobile USA, Inc.",
+    "as": "AS21928 T-Mobile USA, Inc.",
+    "query": "172.58.54.46"
   }
 }
