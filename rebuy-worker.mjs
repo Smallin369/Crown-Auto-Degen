@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import {
-  ROOT, PID_PATH, readQueue, writeQueue, accountCard, nextRotationCard, markDone,
+  ROOT, PID_PATH, readQueue, writeQueue, accountCard, nextRotationCard, markDone, claimQueueEntry, renewQueueLease,
   rebuyConfig, rebuyLog, ensureWorker, hasPurchased, readState,
   renewAndReapLeases, backoffSeconds, dropStaleEntries, LEASE_S,
 } from './lib/rebuy.mjs';
@@ -147,20 +147,28 @@ async function tick() {
       ? []
       : q.filter((e) => e && e.email && !doneEmails.has(e.email) && !e.claimedBy && (Number(e.fireAt) || 0) * 1000 <= now && !children.has(e.email));
     for (const e of due) {
-      // CLAIM the entry (lease) before spawning — a crash leaves an expired lease instead of a lost job
-      const cur = readQueue();
-      const t = cur.find((x) => x && x.email === e.email && x.fireAt === e.fireAt);
-      if (!t || t.claimedBy) continue;
+      // ATOMIC claim (SQLite UPDATE … WHERE claimed_by IS NULL) — two workers/producers can never fire the same entry
+      const leaseUntil = nowSec() + LEASE_S;
+      const won = claimQueueEntry(e.email, e.fireAt, process.pid, leaseUntil);
+      let t = { ...e, claimedBy: process.pid, leaseUntil };
+      if (won === false) continue;                          // someone else took it
+      if (won === null) {
+        // JSON fallback (sqlite unavailable)
+        const cur = readQueue();
+        const x = cur.find((z) => z && z.email === e.email && z.fireAt === e.fireAt);
+        if (!x || x.claimedBy) continue;
+        x.claimedBy = process.pid;
+        x.leaseUntil = leaseUntil;
+        writeQueue(cur);
+      }
       // 1 card per account → the rebuy reuses the account's own card (state.card); fall back to the rotation only if unknown
       const card = accountCard(t.email) || nextRotationCard()?.card;
       if (!card) {
         rebuyLog(`${t.email} → rebuy skipped — no card bound to the account and no cards in the list`);
-        writeQueue(cur.filter((x) => x !== t));
+        dropEntry(t.email, t.fireAt);
         continue;
       }
-      t.claimedBy = process.pid;
-      t.leaseUntil = nowSec() + LEASE_S;
-      writeQueue(cur);
+      t = { ...t, card };
       spawnRebuy(t, card);
     }
     if (readQueue().length || children.size || newSessionBusy) idleSince = 0;

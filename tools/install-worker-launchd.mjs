@@ -17,7 +17,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LABEL = 'com.crowncoins.rebuy-worker';
+const KEEP_LABEL = 'com.crowncoins.hud-keeper';
 const PLIST = path.join(os.homedir(), 'Library', 'LaunchAgents', `${LABEL}.plist`);
+const KEEP_PLIST = path.join(os.homedir(), 'Library', 'LaunchAgents', `${KEEP_LABEL}.plist`);
 const LOG_DIR = path.join(ROOT, 'logs');
 const args = process.argv.slice(2);
 const uid = typeof process.getuid === 'function' ? process.getuid() : 501;
@@ -25,6 +27,34 @@ const uid = typeof process.getuid === 'function' ? process.getuid() : 501;
 const NODE = process.execPath;                       // absolute path — launchd has no shell PATH
 const WORKER = path.join(ROOT, 'rebuy-worker.mjs');
 const DOMAIN = `gui/${uid}`;
+
+function keeperPlist() {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${KEEP_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${esc(NODE)}</string>
+    <string>${esc(path.join(ROOT, 'tools', 'hud-keeper.mjs'))}</string>
+  </array>
+  <key>WorkingDirectory</key><string>${esc(ROOT)}</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>${esc(path.join(LOG_DIR, 'hud-keeper.out.log'))}</string>
+  <key>StandardErrorPath</key><string>${esc(path.join(LOG_DIR, 'hud-keeper.err.log'))}</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>${esc(path.dirname(NODE))}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>${esc(os.homedir())}</string>
+  </dict>
+</dict>
+</plist>
+`;
+}
 
 function plist() {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -61,13 +91,17 @@ const run = (bin, a, opts = {}) => {
   catch (e) { return String((e.stdout || '') + (e.stderr || e.message || '')); }
 };
 
+const statusBlock = (label, plistPath, pidFile) => {
+  const out = run('launchctl', ['print', `${DOMAIN}/${label}`]);
+  const g = (re, d = '-') => (out.match(re) || [])[1] || d;
+  console.log(`[${label}] plist ${fs.existsSync(plistPath) ? 'installed' : 'missing'} | state ${/state = (\w+)/.test(out) ? g(/state = (\w+)/) : 'not loaded'} | pid ${g(/pid = (\d+)/)} | last exit ${g(/last exit code = (\d+)/)}${pidFile ? ` | pidfile ${(() => { try { return fs.readFileSync(pidFile, 'utf8').trim(); } catch { return '-'; } })()}` : ''}`);
+};
 if (args.includes('--status')) {
-  console.log(`plist: ${PLIST} ${fs.existsSync(PLIST) ? '(installed)' : '(missing)'}`);
-  const out = run('launchctl', ['print', `${DOMAIN}/${LABEL}`]);
-  const pick = (re) => (out.match(re) || [])[1] || '?';
-  console.log(`state: ${/state = (\w+)/.test(out) ? pick(/state = (\w+)/) : 'not loaded'}`);
-  console.log(`pid:   ${/pid = (\d+)/.test(out) ? pick(/pid = (\d+)/) : '-'}`);
-  console.log(`last exit: ${/last exit code = (\d+)/.test(out) ? pick(/last exit code = (\d+)/) : '-'}`);
+  statusBlock(LABEL, PLIST, path.join(ROOT, 'rebuy-worker.pid'));
+  statusBlock(KEEP_LABEL, KEEP_PLIST, path.join(ROOT, 'hud-keeper.pid'));
+  process.exit(0);
+}
+if (false) {
   try {
     const pid = Number(fs.readFileSync(path.join(ROOT, 'rebuy-worker.pid'), 'utf8').trim());
     let alive = false;
@@ -79,8 +113,10 @@ if (args.includes('--status')) {
 
 if (args.includes('--uninstall')) {
   console.log(run('launchctl', ['bootout', `${DOMAIN}/${LABEL}`]).trim());
+  console.log(run('launchctl', ['bootout', `${DOMAIN}/${KEEP_LABEL}`]).trim());
   try { fs.unlinkSync(PLIST); } catch {}
-  console.log(`removed ${PLIST}`);
+  try { fs.unlinkSync(KEEP_PLIST); } catch {}
+  console.log(`removed ${PLIST} + ${KEEP_PLIST}`);
   process.exit(0);
 }
 
@@ -95,7 +131,14 @@ if (out && /error|Could not|failed/i.test(out)) {
   process.exit(1);
 }
 run('launchctl', ['kickstart', '-k', `${DOMAIN}/${LABEL}`]);
+// keeper agent too (HUD pill must stay present while Vision browsers are open)
+run('launchctl', ['bootout', `${DOMAIN}/${KEEP_LABEL}`]);
+fs.writeFileSync(KEEP_PLIST, keeperPlist());
+const outK = run('launchctl', ['bootstrap', DOMAIN, KEEP_PLIST]);
+if (outK && /error|Could not|failed/i.test(outK)) console.log('keeper bootstrap failed: ' + outK.trim().split('\n').slice(0, 2).join(' | '));
+run('launchctl', ['kickstart', '-k', `${DOMAIN}/${KEEP_LABEL}`]);
 console.log(`installed ${PLIST}`);
+console.log(`installed ${KEEP_PLIST}`);
 console.log(`node: ${NODE}`);
 console.log(`worker: ${WORKER}`);
 console.log(`logs: ${path.join(LOG_DIR, 'rebuy-worker.{out,err}.log')} (+ logs/rebuy.log)`);

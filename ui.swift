@@ -1982,10 +1982,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         env["CC_NEW_NUMBER"] = "1"
         env["CC_MANUAL_ADDRESS"] = "0"
         env["CC_CARD_BILLING"] = canvas.addrCheck.state == .on ? "1" : "0"
-        if canvas.buyCardsCheck.state == .on, let one = pickCardForSession(parseCardsForEnv()), let j = try? JSONSerialization.data(withJSONObject: [one]), let js = String(data: j, encoding: .utf8) {
-            env["CC_CARDS"] = js
-            appendLog("card for this session → •••• \(String((one["number"] as? String ?? "").suffix(4))) (\(cardRotationLabel()))", tag: idx)
-        } else { env.removeValue(forKey: "CC_CARDS") }
+        // single controller: the lib resolves the card (account's own card → next UNCLAIMED rotation card)
+        env.removeValue(forKey: "CC_CARDS")
         p.environment = env
 
         let inPipe = Pipe(); let outPipe = Pipe()
@@ -2169,14 +2167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         env["CC_MANUAL_ADDRESS"] = "0"
         env["CC_CARD_BILLING"] = canvas.addrCheck.state == .on ? "1" : "0"
         if rebuy { env["CC_REBUY"] = "1" } else { env.removeValue(forKey: "CC_REBUY") }
-        if canvas.buyCardsCheck.state == .on {
-            let allCards = parseCardsForEnv()
-            let one = nextCard ? pickCardForSession(allCards) : (lastAttemptedCard(allCards) ?? pickCardForSession(allCards))
-            if let one = one, let j = try? JSONSerialization.data(withJSONObject: [one]), let js = String(data: j, encoding: .utf8) {
-                env["CC_CARDS"] = js
-                appendLog("card for this session → •••• \(String((one["number"] as? String ?? "").suffix(4))) (\(cardRotationLabel()))", tag: sr.idx)
-            } else { env.removeValue(forKey: "CC_CARDS") }
-        } else { env.removeValue(forKey: "CC_CARDS") }
+        // single controller: the lib resolves the card (account's own card → next UNCLAIMED rotation card)
+        env.removeValue(forKey: "CC_CARDS")
         p.environment = env
         let out = Pipe(); p.standardOutput = out; p.standardError = out
         var buf = ""
