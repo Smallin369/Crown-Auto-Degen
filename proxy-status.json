@@ -134,111 +134,327 @@
     "latTs": 1798219578510
   },
   "bt-a61670ad": {
-    "ok": 1798333887979,
-    "bad": 1798335492896,
-    "lat": 1.152627,
-    "latTs": 1798334751304,
-    "msg": "curl health check failed"
+    "bad": 1798365860702,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-1c6ca55b": {
-    "ok": 1798334759094,
-    "bad": 0,
-    "lat": 1.379295,
-    "latTs": 1798337395703
+    "bad": 1798365869176,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-c23bf5c7": {
-    "ok": 1798257737707,
-    "bad": 1798258640303,
-    "msg": "curl health check failed",
-    "lat": 1.658218,
-    "latTs": 1798333030282
+    "ok": 1798363619970,
+    "bad": 0,
+    "lat": 1.33081,
+    "latTs": 1798363883544
   },
   "bt-24a3bd07": {
-    "lat": 1.621106,
-    "latTs": 1798333030282,
-    "bad": 1798336023514,
-    "msg": "curl health check failed"
+    "ok": 1798363891909,
+    "bad": 0,
+    "lat": 1.63716,
+    "latTs": 1798364612664
   },
   "bt-6f036dd9": {
-    "ok": 1798337404056,
+    "ok": 1798364620618,
     "bad": 0,
-    "lat": 0.983422,
-    "latTs": 1798340273604
+    "lat": 1.640909,
+    "latTs": 1798364911196
   },
   "bt-1b59f5b0": {
     "ok": 1798340281852,
-    "bad": 0,
-    "lat": 1.717322,
-    "latTs": 1798340472811
+    "bad": 1798364503400,
+    "lat": 1.356889,
+    "latTs": 1798364911195,
+    "msg": "curl health check failed"
   },
   "bt-687c97d5": {
-    "ok": 1798340480443,
+    "ok": 1798365335794,
     "bad": 0,
-    "lat": 1.583698,
-    "latTs": 1798342061362
+    "lat": 2.372497,
+    "latTs": 1798365858870
   },
   "bt-35cf384e": {
     "ok": 1798342071753,
     "bad": 0,
-    "lat": 1.66327,
-    "latTs": 1798342269500
+    "lat": 1.337569,
+    "latTs": 1798363883544
   },
   "bt-c3b2f37b": {
     "ok": 1798342277162,
-    "bad": 0
+    "bad": 1798364497326,
+    "lat": 1.595746,
+    "latTs": 1798363088642,
+    "msg": "curl health check failed"
   },
   "bt-756e076f": {
-    "lat": 1.482638,
-    "latTs": 1798333031869
+    "bad": 1798365864355,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-81e71e16": {
-    "lat": 1.362756,
-    "latTs": 1798333031869
+    "lat": 1.541257,
+    "latTs": 1798363090243
   },
   "bt-7ae97adc": {
-    "lat": 1.466573,
-    "latTs": 1798333031869
+    "lat": 1.531509,
+    "latTs": 1798363090243
   },
   "bt-4948daba": {
     "ok": 1798256625093,
     "bad": 0,
-    "lat": 1.307487,
-    "latTs": 1798333031869
+    "lat": 1.444893,
+    "latTs": 1798363090243
   },
   "bt-63b97639": {
-    "lat": 1.314079,
-    "latTs": 1798333033284,
+    "lat": 1.425209,
+    "latTs": 1798363090243,
     "bad": 1798337927256,
     "msg": "curl health check failed"
   },
   "bt-ee7d6712": {
-    "lat": 1.209633,
-    "latTs": 1798333033284
+    "lat": 1.431773,
+    "latTs": 1798363090243
   },
   "bt-f2101a23": {
-    "lat": 1.113377,
-    "latTs": 1798333033284
+    "lat": 1.213286,
+    "latTs": 1798363091491
   },
   "bt-3ea48f62": {
-    "lat": 1.356891,
-    "latTs": 1798333033284
+    "bad": 1798365867920,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-9d987a48": {
-    "lat": 1.480414,
-    "latTs": 1798333031869,
+    "lat": 1.22747,
+    "latTs": 1798363090243,
     "bad": 1798258641280,
     "msg": "curl health check failed"
   },
   "bt-1c24a5fd": {
-    "bad": 1798258643284,
-    "msg": "curl health check failed",
-    "lat": 1.274447,
-    "latTs": 1798333031869
+    "bad": 1798365865612,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-f9f4c8c9": {
-    "bad": 1798258644082,
-    "msg": "curl health check failed",
-    "lat": 1.508654,
-    "latTs": 1798333031869
+    "bad": 1798365863102,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-143adee9": {
+    "bad": 1798366168863,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-8f319847": {
+    "bad": 1798366158892,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-7932897c": {
+    "bad": 1798366161819,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-e490069f": {
+    "bad": 1798366154693,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-1ab09a46": {
+    "bad": 1798366160366,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-f71f8502": {
+    "bad": 1798366183118,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-b2a4d39e": {
+    "bad": 1798366078159,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.717128,
+    "latTs": 1798366117947
+  },
+  "bt-b849e3aa": {
+    "bad": 1798366157344,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-2275d789": {
+    "bad": 1798366151873,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-00846c2f": {
+    "bad": 1798366167301,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-0ac2183c": {
+    "bad": 1798366180297,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-e15838bf": {
+    "bad": 1798366164607,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-e4c830ca": {
+    "bad": 1798366163210,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-69ccaa0c": {
+    "bad": 1798366175785,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-3eda6419": {
+    "bad": 1798366177278,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-455aad4d": {
+    "bad": 1798366107199,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.654574,
+    "latTs": 1798366124080
+  },
+  "bt-5e33d060": {
+    "bad": 1798366156049,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-5c0a678a": {
+    "bad": 1798366150504,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-bdacd0a6": {
+    "bad": 1798366065137,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.602231,
+    "latTs": 1798366124080
+  },
+  "bt-0e890796": {
+    "bad": 1798366173044,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-eebd39a3": {
+    "bad": 1798366137702,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-98bb713a": {
+    "bad": 1798366088422,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.517183,
+    "latTs": 1798366124080
+  },
+  "bt-9c6aed36": {
+    "bad": 1798366027602,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.987151,
+    "latTs": 1798366124080
+  },
+  "bt-40a00cbd": {
+    "bad": 1798366133549,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-1b32afbd": {
+    "bad": 1798366141897,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-4bd10c52": {
+    "bad": 1798366011136,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.520252,
+    "latTs": 1798366125671
+  },
+  "bt-40610da2": {
+    "bad": 1798366146308,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-a323b0a9": {
+    "bad": 1798366149034,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-c9e240db": {
+    "bad": 1798366140468,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-ac7be8db": {
+    "bad": 1798366144744,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-0b4a6ce9": {
+    "bad": 1798366171593,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-c50c3919": {
+    "bad": 1798366147662,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-d198bc7f": {
+    "bad": 1798366178850,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-694e05db": {
+    "bad": 1798366104674,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.570682,
+    "latTs": 1798366127304
+  },
+  "bt-37b883dc": {
+    "bad": 1798366099116,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.569439,
+    "latTs": 1798366127304
+  },
+  "bt-c6a41acd": {
+    "bad": 1798366174433,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-4a3c0ea4": {
+    "bad": 1798366139081,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-7afed945": {
+    "bad": 1798366067761,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.479417,
+    "latTs": 1798366127304
+  },
+  "bt-26ecb1ac": {
+    "bad": 1798366153244,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-28b64099": {
+    "bad": 1798366134894,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-c705a6fe": {
+    "bad": 1798366143284,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-96f6683d": {
+    "bad": 1798366184578,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-9beeeb3e": {
+    "bad": 1798366170236,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-d529118e": {
+    "bad": 1798366181738,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-c2c50044": {
+    "bad": 1798366136343,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-5d835f0e": {
+    "bad": 1798366132166,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-d4ca3355": {
+    "bad": 1798366096189,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.516973,
+    "latTs": 1798366130366
+  },
+  "bt-eef37cae": {
+    "bad": 1798366109816,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+  },
+  "bt-aab8afb5": {
+    "bad": 1798366112333,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "lat": 1.49448,
+    "latTs": 1798366125671
+  },
+  "bt-b83883fa": {
+    "bad": 1798366166009,
+    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   }
 }
