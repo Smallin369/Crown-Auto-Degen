@@ -708,6 +708,19 @@ final class Canvas: NSView {
 // MARK: - card dump auto-format (raw paste → number|exp|cvv|street|city|state|zip)
 
 let US_STATES_CARD: Set<String> = Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(separator: " ").map(String.init))
+// full state names ("Michigan") — card dumps often use them; without this the line failed to normalise and the
+// box was left unfilled/unformatted (same bug we fixed in lib/cards.mjs)
+let US_STATE_NAMES_CARD: [String: String] = [
+    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+    "connecticut": "CT", "delaware": "DE", "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID",
+    "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY", "louisiana": "LA",
+    "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI", "minnesota": "MN", "mississippi": "MS",
+    "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV", "new hampshire": "NH", "new jersey": "NJ",
+    "new mexico": "NM", "new york": "NY", "north carolina": "NC", "north dakota": "ND", "ohio": "OH", "oklahoma": "OK",
+    "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI", "south carolina": "SC", "south dakota": "SD",
+    "tennessee": "TN", "texas": "TX", "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA",
+    "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY", "district of columbia": "DC",
+]
 let STREET_SUFFIX_CARD: Set<String> = Set("st street ave avenue rd road dr drive ln lane ct court blvd boulevard way cir circle pl place hwy highway trl trail loop pkwy parkway ter terrace sq square cv cove pt point xing crossing run pass bnd bend aly alley mnr manor est estates hls hills vw view pk park trce trace fwy freeway plz plaza rte route spur walk path pike ctr center cres crescent grv grove mdw meadow lks lakes ldg lodge vly valley vlg village jct junction sta station hts heights dw divide".split(separator: " ").map(String.init))
 
 let APT_WORDS_CARD: Set<String> = Set(["apt", "apartment", "unit", "ste", "suite", "bldg", "fl", "floor", "rm", "#"])
@@ -733,7 +746,7 @@ func normalizeCardLine(_ raw: String) -> String {
     if line.contains("|") {
         let f = line.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
         let d = (f.first ?? "").filter { $0.isNumber }
-        if f.count >= 7 && d.count >= 12 { return line }
+        if f.count >= 7 && d.count >= 12 && d.count <= 19 { return line }
     }
     // comma or TAB separated → each token is a whole field; plain whitespace → word tokens
     let hasTab = line.contains("\t")
@@ -784,15 +797,19 @@ func normalizeCardLine(_ raw: String) -> String {
     }
     if start < 0 { return line }
     // state + zip: 2-letter US state followed (within 2 tokens) by a ZIP
-    var stateIdx = -1, zipIdx = -1
+    var stateIdx = -1, zipIdx = -1, stateAbbr = ""
     if start < t.count {
         for i in start..<t.count {
             let tok = String(t[i].uppercased().filter { $0.isLetter })
-            if tok.count == 2 && US_STATES_CARD.contains(tok) {
-                let hi = min(i + 2, t.count - 1)
-                if i + 1 <= hi { for j in (i + 1)...hi where isZipTok(t[j]) { stateIdx = i; zipIdx = j; break } }
-                if stateIdx >= 0 { break }
-            }
+            let plain = t[i].uppercased().filter { $0.isLetter || $0 == " " }
+                .split(separator: " ").joined(separator: " ").lowercased()
+            var abbr = ""
+            if tok.count == 2 && US_STATES_CARD.contains(tok) { abbr = tok }
+            else if let a = US_STATE_NAMES_CARD[plain] { abbr = a }
+            if abbr.isEmpty { continue }
+            let hi = min(i + 2, t.count - 1)
+            if i + 1 <= hi { for j in (i + 1)...hi where isZipTok(t[j]) { stateIdx = i; zipIdx = j; stateAbbr = abbr; break } }
+            if stateIdx >= 0 { break }
         }
     }
     if stateIdx < 0 || zipIdx < 0 { return line }
@@ -827,7 +844,7 @@ func normalizeCardLine(_ raw: String) -> String {
     }
     street = street.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
     city = city.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
-    let state = String(t[stateIdx].uppercased().filter { $0.isLetter })
+    let state = stateAbbr.isEmpty ? String(t[stateIdx].uppercased().filter { $0.isLetter }) : stateAbbr
     let zip = t[zipIdx].trimmingCharacters(in: .whitespaces)
     if number.isEmpty || exp.isEmpty || street.isEmpty || state.isEmpty || zip.isEmpty { return line }
     return "\(number)|\(exp)|\(cvv)|\(street)|\(city)|\(state)|\(zip)"
@@ -1162,7 +1179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             if line.isEmpty || line.hasPrefix("#") { continue }
             let f = line.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
             let num = (f.count > 0 ? f[0] : "").filter { $0.isNumber }
-            if num.count < 12 { continue }
+            if num.count < 12 || num.count > 19 { continue }   // reject garbage numbers (e.g. an un-normalised line)
             let legacy = f.count >= 8
             out.append([
                 "number": num,

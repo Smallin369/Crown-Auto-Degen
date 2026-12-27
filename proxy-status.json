@@ -236,10 +236,8 @@
     "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
   },
   "bt-143adee9": {
-    "bad": 1798366168863,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
-    "lat": 1.146745,
-    "latTs": 1798366227884
+    "ok": 1798374831356,
+    "bad": 0
   },
   "bt-8f319847": {
     "bad": 1798366158892,
@@ -381,7 +379,9 @@
   },
   "bt-1b32afbd": {
     "ok": 1798371333794,
-    "bad": 0
+    "bad": 0,
+    "lat": 2.699091,
+    "latTs": 1798374822783
   },
   "bt-4bd10c52": {
     "bad": 1798366837392,
