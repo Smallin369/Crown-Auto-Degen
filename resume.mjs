@@ -108,7 +108,11 @@ for (let i = 0; i < 60 && !cdpUp; i++) {
 }
 if (!cdpUp) { console.error('CDP port not up: ' + port); process.exit(1); }
 
-const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+let browser = null;
+for (let i = 0; i < 4 && !browser; i++) {
+  try { browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`); }
+  catch (e) { if (i === 3) throw e; await sleep(800); }
+}
 const ctx0 = browser.contexts()[0];
 let page = ctx0.pages().find((p) => /crowncoinscasino\.com/.test(p.url())) || ctx0.pages().find((p) => !/^chrome:\/\//.test(p.url()));
 if (!page) {

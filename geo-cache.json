@@ -446,5 +446,21 @@
     "org": "Comcast Cable Communications, Inc.",
     "as": "AS7922 Comcast Cable Communications, LLC",
     "query": "98.195.102.97"
+  },
+  "proxy.bottingtools.com:1337:caiusdollar_pool-custom_type-high_country-US_city-houston_session-a61670ad881d0da4_sesstime-200_fastmode-true": {
+    "status": "success",
+    "country": "United States",
+    "countryCode": "US",
+    "region": "TX",
+    "regionName": "Texas",
+    "city": "Houston",
+    "zip": "77040",
+    "lat": 29.8738,
+    "lon": -95.5233,
+    "timezone": "America/Chicago",
+    "isp": "Comcast Cable Communications, LLC",
+    "org": "Comcast Cable Communications, LLC",
+    "as": "AS7922 Comcast Cable Communications, LLC",
+    "query": "98.34.200.73"
   }
 }

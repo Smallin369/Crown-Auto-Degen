@@ -1,322 +1,322 @@
 {
-  "zerofraud": {
-    "apiKey": "zf_key_mjfs8Ltw4SKCNR19stUEEPEWchw4Ctph0TqmMHlvxVN",
-    "_comment": "ZeroFraud mail API (https://app.zerofraud.is/api/dev/v1). Bearer key. Used by the GUI to auto-create mailboxes and auto-grab confirmation links.",
-    "isPrivate": true,
-    "base": "https://app.zerofraud.is/api/dev/v1",
-    "domain": ""
+  "batch" : {
+    "_comment" : "Parallel runs: batch.mjs launches N accounts at once, one Vision profile each, tiled side-by-side.",
+    "count" : 3,
+    "tile" : false,
+    "staggerMs" : 2500
   },
-  "store": {
-    "_comment": "Store dialog: always pick packageText; goalAmount = expected amount in the payments iframe URL when done.",
-    "goalAmount": "99.99",
-    "packageText": "$99.99"
-  },
-  "signup": {
-    "_comment": "Signup retry policy: if the signup fails (e.g. captcha rejected), close+delete that Vision profile and start a fresh one.",
-    "profileAttempts": 3
-  },
-  "batch": {
-    "_comment": "Parallel runs: batch.mjs launches N accounts at once, one Vision profile each, tiled side-by-side.",
-    "count": 3,
-    "tile": false,
-    "staggerMs": 2500
-  },
-  "_comment": "All tunables for CrownCoins automation. Safe to edit from the panel.",
-  "tutorial": {
-    "_comment": "Rive FTUE tutorial handling. recheckAfterComplete=false skips the ~10s reload re-check (the tutorial state is re-detected on the next visit anyway); homeWaitMs=1500 instead of 3000.",
-    "enabled": true,
-    "recheckAfterComplete": false,
-    "homeWaitMs": 1500
-  },
-  "spoof": {
-    "windows_platform_version": "15.0.0",
-    "geolocation": "proxy",
-    "audio_pref": 0.1,
-    "screens": [
+  "proxy" : {
+    "rotatePerAccount" : true,
+    "active" : "bt-a61670ad",
+    "rotate" : false,
+    "list" : [
       {
-        "width": 1920,
-        "height": 1080,
-        "pixel_ratio": 1
+        "type" : "SOCKS5",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "name" : "bt-a61670ad",
+        "host" : "proxy.bottingtools.com",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-a61670ad881d0da4_sesstime-200_fastmode-true"
       },
       {
-        "width": 1536,
-        "height": 864,
-        "pixel_ratio": 1.25
+        "password" : "Huat8888",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1c6ca55b51d63014_sesstime-200_fastmode-true",
+        "name" : "bt-1c6ca55b",
+        "port" : 1337,
+        "type" : "SOCKS5",
+        "host" : "proxy.bottingtools.com"
       },
       {
-        "width": 1366,
-        "height": 768,
-        "pixel_ratio": 1
+        "name" : "bt-c23bf5c7",
+        "host" : "proxy.bottingtools.com",
+        "type" : "SOCKS5",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-c23bf5c70ac2f63c_sesstime-200_fastmode-true"
       },
       {
-        "width": 2560,
-        "height": 1440,
-        "pixel_ratio": 1
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-24a3bd07513fc459_sesstime-200_fastmode-true",
+        "name" : "bt-24a3bd07",
+        "type" : "SOCKS5",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "host" : "proxy.bottingtools.com"
+      },
+      {
+        "type" : "SOCKS5",
+        "name" : "bt-6f036dd9",
+        "port" : 1337,
+        "host" : "proxy.bottingtools.com",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-6f036dd977323b6f_sesstime-200_fastmode-true",
+        "password" : "Huat8888"
+      },
+      {
+        "password" : "Huat8888",
+        "port" : 1337,
+        "type" : "SOCKS5",
+        "host" : "proxy.bottingtools.com",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1b59f5b0ee88d2a4_sesstime-200_fastmode-true",
+        "name" : "bt-1b59f5b0"
+      },
+      {
+        "port" : 1337,
+        "name" : "bt-687c97d5",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-687c97d5095e62c9_sesstime-200_fastmode-true",
+        "password" : "Huat8888",
+        "host" : "proxy.bottingtools.com",
+        "type" : "SOCKS5"
+      },
+      {
+        "host" : "proxy.bottingtools.com",
+        "name" : "bt-35cf384e",
+        "type" : "SOCKS5",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-35cf384e23b71847_sesstime-200_fastmode-true"
+      },
+      {
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-c3b2f37bde896a60_sesstime-200_fastmode-true",
+        "name" : "bt-c3b2f37b",
+        "host" : "proxy.bottingtools.com",
+        "password" : "Huat8888",
+        "type" : "SOCKS5",
+        "port" : 1337
+      },
+      {
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1c24a5fde53af277_sesstime-200_fastmode-true",
+        "port" : 1337,
+        "host" : "proxy.bottingtools.com",
+        "type" : "SOCKS5",
+        "password" : "Huat8888",
+        "name" : "bt-1c24a5fd"
+      },
+      {
+        "host" : "proxy.bottingtools.com",
+        "name" : "bt-756e076f",
+        "type" : "SOCKS5",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-756e076fad910409_sesstime-200_fastmode-true",
+        "password" : "Huat8888",
+        "port" : 1337
+      },
+      {
+        "port" : 1337,
+        "name" : "bt-f9f4c8c9",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-f9f4c8c9f1335a1a_sesstime-200_fastmode-true",
+        "password" : "Huat8888",
+        "host" : "proxy.bottingtools.com",
+        "type" : "SOCKS5"
+      },
+      {
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-9d987a48719fd665_sesstime-200_fastmode-true",
+        "name" : "bt-9d987a48",
+        "host" : "proxy.bottingtools.com",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "type" : "SOCKS5"
+      },
+      {
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-81e71e168291599d_sesstime-200_fastmode-true",
+        "host" : "proxy.bottingtools.com",
+        "name" : "bt-81e71e16",
+        "password" : "Huat8888",
+        "type" : "SOCKS5",
+        "port" : 1337
+      },
+      {
+        "type" : "SOCKS5",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-7ae97adc8137956f_sesstime-200_fastmode-true",
+        "host" : "proxy.bottingtools.com",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "name" : "bt-7ae97adc"
+      },
+      {
+        "type" : "SOCKS5",
+        "port" : 1337,
+        "host" : "proxy.bottingtools.com",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-4948daba312df601_sesstime-200_fastmode-true",
+        "password" : "Huat8888",
+        "name" : "bt-4948daba"
+      },
+      {
+        "host" : "proxy.bottingtools.com",
+        "password" : "Huat8888",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-63b9763942aba45f_sesstime-200_fastmode-true",
+        "name" : "bt-63b97639",
+        "port" : 1337,
+        "type" : "SOCKS5"
+      },
+      {
+        "name" : "bt-ee7d6712",
+        "host" : "proxy.bottingtools.com",
+        "port" : 1337,
+        "password" : "Huat8888",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-ee7d67120c17d1ca_sesstime-200_fastmode-true",
+        "type" : "SOCKS5"
+      },
+      {
+        "type" : "SOCKS5",
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-f2101a23d644c581_sesstime-200_fastmode-true",
+        "name" : "bt-f2101a23",
+        "password" : "Huat8888",
+        "host" : "proxy.bottingtools.com",
+        "port" : 1337
+      },
+      {
+        "name" : "bt-3ea48f62",
+        "type" : "SOCKS5",
+        "host" : "proxy.bottingtools.com",
+        "password" : "Huat8888",
+        "port" : 1337,
+        "username" : "caiusdollar_pool-custom_type-high_country-US_city-houston_session-3ea48f62f07b6d81_sesstime-200_fastmode-true"
       }
     ],
-    "webrtc_pref": "auto",
-    "availableLanguages": [
+    "_comment" : "active = fallback name. rotatePerAccount=true => each new account takes the next proxy in list (pointer in proxy-rotation.json, skips bad ones). Vision applies the proxy itself; geo is looked up once and cached in geo-cache.json."
+  },
+  "pvadeals" : {
+    "base" : "https:\/\/prod-v3.pvadeals.com",
+    "apiKey" : "API-NwO49H8iyo0wNr7WJLgIPYZVxqNce2fw9akWG1OGDO3l6QNVfa",
+    "serviceId" : "69b7e2658ed4808939bbfd32",
+    "pollSeconds" : 0.80000000000000004,
+    "timeoutSeconds" : 300,
+    "_comment" : "PVADeals SMS verification (SMS OTP for phone verification step).",
+    "state" : "TX"
+  },
+  "signup" : {
+    "_comment" : "Signup retry policy: if the signup fails (e.g. captcha rejected), close+delete that Vision profile and start a fresh one.",
+    "profileAttempts" : 3
+  },
+  "store" : {
+    "_comment" : "Store dialog: always pick packageText; goalAmount = expected amount in the payments iframe URL when done.",
+    "goalAmount" : "99.99",
+    "packageText" : "$99.99"
+  },
+  "vision" : {
+    "folderIcon" : "Cloud",
+    "apiBase" : "https:\/\/api.browser.vision\/api\/v1",
+    "localBase" : "http:\/\/127.0.0.1:3030",
+    "folderName" : "CrownCoins",
+    "token" : "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiYWQyZjAyZDctNDU4My00Njg1LTg0MTYtZmM4ZDIxZDA4ZjkzIiwidXNlcm5hbWUiOiJjYWl1c2RvbGxhckBwbS5tZSIsImlhdCI6MTc5NjQxMTYyNiwiZXhwIjoxODI3OTQ3NjI2fQ.M0tTWTKaGQM12Kbh2YhzHYVRoMtZdewtKd5CTFccUN4",
+    "folderColor" : "#e5ab00"
+  },
+  "tutorial" : {
+    "_comment" : "Rive FTUE tutorial handling. recheckAfterComplete=false skips the ~10s reload re-check (the tutorial state is re-detected on the next visit anyway); homeWaitMs=1500 instead of 3000.",
+    "enabled" : true,
+    "recheckAfterComplete" : false,
+    "homeWaitMs" : 1500
+  },
+  "rebuy" : {
+    "_comment" : "Backend-owned $99.99 rebuy. After a successful purchase the flow consumes the card, queues the account for another purchase after delaySeconds and the worker (rebuy-worker.mjs) fires it. staleAfterSeconds: an unclaimed entry overdue by more than this is dropped (nothing was running).",
+    "enabled" : true,
+    "delaySeconds" : 300,
+    "retrySeconds" : 60,
+    "staleAfterSeconds" : 1800,
+    "maxRetries" : 1
+  },
+  "_comment" : "All tunables for CrownCoins automation. Safe to edit from the panel.",
+  "spoof" : {
+    "windows_platform_version" : "15.0.0",
+    "geolocation" : "proxy",
+    "audio_pref" : 0.10000000000000001,
+    "screens" : [
+      {
+        "width" : 1920,
+        "pixel_ratio" : 1,
+        "height" : 1080
+      },
+      {
+        "width" : 1536,
+        "pixel_ratio" : 1.25,
+        "height" : 864
+      },
+      {
+        "width" : 1366,
+        "pixel_ratio" : 1,
+        "height" : 768
+      },
+      {
+        "width" : 2560,
+        "pixel_ratio" : 1,
+        "height" : 1440
+      }
+    ],
+    "webrtc_pref" : "auto",
+    "availableLanguages" : [
       "en-US",
       "en"
     ],
-    "hardware_concurrency": [
+    "hardware_concurrency" : [
       4,
       8,
       12,
       16
     ],
-    "browserMajor": 159,
-    "gpus": [
+    "browserMajor" : 159,
+    "gpus" : [
       {
-        "vendor": "Google Inc. (Intel)",
-        "renderer": "ANGLE (Intel, Intel(R) HD Graphics 530 (0x00001912) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-        "webgpu_vendor": "intel",
-        "webgpu_architecture": "gen-9"
+        "vendor" : "Google Inc. (Intel)",
+        "renderer" : "ANGLE (Intel, Intel(R) HD Graphics 530 (0x00001912) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webgpu_vendor" : "intel",
+        "webgpu_architecture" : "gen-9"
       },
       {
-        "vendor": "Google Inc. (Intel)",
-        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-        "webgpu_vendor": "intel",
-        "webgpu_architecture": "gen-9"
+        "vendor" : "Google Inc. (Intel)",
+        "renderer" : "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webgpu_vendor" : "intel",
+        "webgpu_architecture" : "gen-9"
       },
       {
-        "vendor": "Google Inc. (NVIDIA)",
-        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
-        "webgpu_vendor": "nvidia",
-        "webgpu_architecture": "ampere"
+        "vendor" : "Google Inc. (NVIDIA)",
+        "renderer" : "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webgpu_vendor" : "nvidia",
+        "webgpu_architecture" : "ampere"
       },
       {
-        "vendor": "Google Inc. (AMD)",
-        "renderer": "ANGLE (AMD, AMD Radeon RX 580 Series Direct3D11 vs_5_0 ps_5_0, D3D11)",
-        "webgpu_vendor": "amd",
-        "webgpu_architecture": "rdna-1"
+        "vendor" : "Google Inc. (AMD)",
+        "renderer" : "ANGLE (AMD, AMD Radeon RX 580 Series Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webgpu_vendor" : "amd",
+        "webgpu_architecture" : "rdna-1"
       }
     ],
-    "webcam": "WebCam SCB-0370N",
-    "platform": "Windows",
-    "webgl_pref": "noise",
-    "language": "proxy",
-    "device_memory": [
+    "webcam" : "WebCam SCB-0370N",
+    "platform" : "Windows",
+    "webgl_pref" : "noise",
+    "language" : "proxy",
+    "device_memory" : [
       4,
       8,
       16
     ],
-    "_comment": "Fingerprint / antidetect settings. 'proxy' derives the value from the proxy's geo IP. canvas_pref/webgl_pref: 'real' | 'off' | 'noise' (uses noise_amount).",
-    "timezone": "proxy",
-    "canvas_pref": "noise",
-    "noise_amount": 0.1,
-    "media_devices": {
-      "audio_output": 1,
-      "audio_input": 1,
-      "video_input": 1
+    "_comment" : "Fingerprint \/ antidetect settings. 'proxy' derives the value from the proxy's geo IP. canvas_pref\/webgl_pref: 'real' | 'off' | 'noise' (uses noise_amount).",
+    "timezone" : "proxy",
+    "canvas_pref" : "noise",
+    "noise_amount" : 0.10000000000000001,
+    "media_devices" : {
+      "video_input" : 1,
+      "audio_input" : 1,
+      "audio_output" : 1
     }
   },
-  "proxy": {
-    "_comment": "active = fallback name. rotatePerAccount=true => each new account takes the next proxy in list (pointer in proxy-rotation.json, skips bad ones). Vision applies the proxy itself; geo is looked up once and cached in geo-cache.json.",
-    "rotatePerAccount": true,
-    "active": "bt-a61670ad",
-    "list": [
-      {
-        "type": "SOCKS5",
-        "name": "bt-a61670ad",
-        "host": "proxy.bottingtools.com",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-a61670ad881d0da4_sesstime-200_fastmode-true",
-        "password": "Huat8888"
-      },
-      {
-        "name": "bt-1c6ca55b",
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1c6ca55b51d63014_sesstime-200_fastmode-true",
-        "password": "Huat8888",
-        "type": "SOCKS5",
-        "port": 1337
-      },
-      {
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-c23bf5c70ac2f63c_sesstime-200_fastmode-true",
-        "password": "Huat8888",
-        "name": "bt-c23bf5c7",
-        "host": "proxy.bottingtools.com",
-        "type": "SOCKS5"
-      },
-      {
-        "password": "Huat8888",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-24a3bd07513fc459_sesstime-200_fastmode-true",
-        "type": "SOCKS5",
-        "name": "bt-24a3bd07",
-        "host": "proxy.bottingtools.com",
-        "port": 1337
-      },
-      {
-        "type": "SOCKS5",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-6f036dd977323b6f_sesstime-200_fastmode-true",
-        "host": "proxy.bottingtools.com",
-        "password": "Huat8888",
-        "name": "bt-6f036dd9"
-      },
-      {
-        "type": "SOCKS5",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1b59f5b0ee88d2a4_sesstime-200_fastmode-true",
-        "port": 1337,
-        "name": "bt-1b59f5b0",
-        "host": "proxy.bottingtools.com",
-        "password": "Huat8888"
-      },
-      {
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-687c97d5095e62c9_sesstime-200_fastmode-true",
-        "name": "bt-687c97d5",
-        "password": "Huat8888",
-        "port": 1337
-      },
-      {
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-35cf384e23b71847_sesstime-200_fastmode-true",
-        "type": "SOCKS5",
-        "port": 1337,
-        "host": "proxy.bottingtools.com",
-        "password": "Huat8888",
-        "name": "bt-35cf384e"
-      },
-      {
-        "type": "SOCKS5",
-        "port": 1337,
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-c3b2f37bde896a60_sesstime-200_fastmode-true",
-        "name": "bt-c3b2f37b",
-        "password": "Huat8888"
-      },
-      {
-        "name": "bt-1c24a5fd",
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-1c24a5fde53af277_sesstime-200_fastmode-true",
-        "password": "Huat8888"
-      },
-      {
-        "password": "Huat8888",
-        "type": "SOCKS5",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-756e076fad910409_sesstime-200_fastmode-true",
-        "name": "bt-756e076f",
-        "port": 1337,
-        "host": "proxy.bottingtools.com"
-      },
-      {
-        "password": "Huat8888",
-        "host": "proxy.bottingtools.com",
-        "name": "bt-f9f4c8c9",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-f9f4c8c9f1335a1a_sesstime-200_fastmode-true",
-        "type": "SOCKS5"
-      },
-      {
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-9d987a48719fd665_sesstime-200_fastmode-true",
-        "name": "bt-9d987a48",
-        "password": "Huat8888",
-        "host": "proxy.bottingtools.com",
-        "type": "SOCKS5",
-        "port": 1337
-      },
-      {
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-81e71e168291599d_sesstime-200_fastmode-true",
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "port": 1337,
-        "name": "bt-81e71e16",
-        "password": "Huat8888"
-      },
-      {
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-7ae97adc8137956f_sesstime-200_fastmode-true",
-        "password": "Huat8888",
-        "name": "bt-7ae97adc"
-      },
-      {
-        "name": "bt-4948daba",
-        "password": "Huat8888",
-        "type": "SOCKS5",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-4948daba312df601_sesstime-200_fastmode-true",
-        "host": "proxy.bottingtools.com",
-        "port": 1337
-      },
-      {
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "password": "Huat8888",
-        "port": 1337,
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-63b9763942aba45f_sesstime-200_fastmode-true",
-        "name": "bt-63b97639"
-      },
-      {
-        "password": "Huat8888",
-        "name": "bt-ee7d6712",
-        "port": 1337,
-        "type": "SOCKS5",
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-ee7d67120c17d1ca_sesstime-200_fastmode-true"
-      },
-      {
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-f2101a23d644c581_sesstime-200_fastmode-true",
-        "password": "Huat8888",
-        "name": "bt-f2101a23",
-        "type": "SOCKS5",
-        "port": 1337
-      },
-      {
-        "password": "Huat8888",
-        "host": "proxy.bottingtools.com",
-        "username": "caiusdollar_pool-custom_type-high_country-US_city-houston_session-3ea48f62f07b6d81_sesstime-200_fastmode-true",
-        "name": "bt-3ea48f62",
-        "type": "SOCKS5",
-        "port": 1337
-      }
-    ],
-    "rotate": false
+  "flow" : {
+    "_comment" : "State-machine loop tunables.",
+    "pollMs" : 150,
+    "maxSeconds" : 480,
+    "manualAddress" : false
   },
-  "profile": {
-    "_comment": "How Vision profiles are labelled. {email} {proxyName} {city} {region} {ip} are substituted.",
-    "tags": [
+  "profile" : {
+    "_comment" : "How Vision profiles are labelled. {email} {proxyName} {city} {region} {ip} are substituted.",
+    "tags" : [
       "crowncoins"
     ],
-    "keepRunningAfterSignup": true,
-    "nameTemplate": "{email}",
-    "notesTemplate": "CrownCoins | {city}, {region} {country} | {proxyName} | {ip}"
+    "keepRunningAfterSignup" : true,
+    "nameTemplate" : "{email}",
+    "notesTemplate" : "CrownCoins | {city}, {region} {country} | {proxyName} | {ip}"
   },
-  "flow": {
-    "_comment": "State-machine loop tunables.",
-    "pollMs": 150,
-    "maxSeconds": 480,
-    "manualAddress": false
-  },
-  "rebuy": {
-    "_comment": "Backend-owned $99.99 rebuy. After a successful purchase the flow consumes the card, queues the account for another purchase after delaySeconds and the worker (rebuy-worker.mjs) fires it. staleAfterSeconds: an unclaimed entry overdue by more than this is dropped (nothing was running).",
-    "enabled": true,
-    "delaySeconds": 300,
-    "retrySeconds": 60,
-    "maxRetries": 1,
-    "staleAfterSeconds": 1800
-  },
-  "pvadeals": {
-    "base": "https://prod-v3.pvadeals.com",
-    "apiKey": "API-NwO49H8iyo0wNr7WJLgIPYZVxqNce2fw9akWG1OGDO3l6QNVfa",
-    "serviceId": "69b7e2658ed4808939bbfd32",
-    "pollSeconds": 0.8,
-    "timeoutSeconds": 300,
-    "_comment": "PVADeals SMS verification (SMS OTP for phone verification step).",
-    "state": "TX"
-  },
-  "vision": {
-    "folderIcon": "Cloud",
-    "apiBase": "https://api.browser.vision/api/v1",
-    "localBase": "http://127.0.0.1:3030",
-    "folderName": "CrownCoins",
-    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiYWQyZjAyZDctNDU4My00Njg1LTg0MTYtZmM4ZDIxZDA4ZjkzIiwidXNlcm5hbWUiOiJjYWl1c2RvbGxhckBwbS5tZSIsImlhdCI6MTc5NjQxMTYyNiwiZXhwIjoxODI3OTQ3NjI2fQ.M0tTWTKaGQM12Kbh2YhzHYVRoMtZdewtKd5CTFccUN4",
-    "folderColor": "#e5ab00"
+  "zerofraud" : {
+    "apiKey" : "zf_key_mjfs8Ltw4SKCNR19stUEEPEWchw4Ctph0TqmMHlvxVN",
+    "_comment" : "ZeroFraud mail API (https:\/\/app.zerofraud.is\/api\/dev\/v1). Bearer key. Used by the GUI to auto-create mailboxes and auto-grab confirmation links.",
+    "isPrivate" : true,
+    "base" : "https:\/\/app.zerofraud.is\/api\/dev\/v1",
+    "domain" : ""
   }
 }

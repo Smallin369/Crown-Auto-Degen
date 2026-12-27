@@ -494,13 +494,26 @@ async function main() {
       useProxy = names[(cur + ptry - 1) % names.length];
     }
     console.log(`\nStarting Vision profile (try ${ptry}/${maxProfiles}) ... proxy=${useProxy || settings.proxy.active}`);
-    vis = await startProfileWithFailover(settings, profile.email, { proxyName: useProxy, log: (m) => console.log('  [proxy] ' + m) });
-    console.log(`  folder: ${vis.folder.folder_name} (${vis.folder.id})`);
-    console.log(`  profile: ${vis.profile.id} | proxy: ${vis.proxy.name} | ip: ${vis.geo.query} (${vis.geo.city}, ${vis.geo.region} ${vis.geo.countryCode} / ${vis.geo.timezone})`);
-    if (!(await waitForCdpPort(vis.port))) throw new Error('Vision CDP port did not come up: ' + vis.port);
-    console.log(`  CDP port: ${vis.port}`);
-
-    ({ page } = await attach({ port: vis.port }));
+    try {
+      vis = await startProfileWithFailover(settings, profile.email, { proxyName: useProxy, log: (m) => console.log('  [proxy] ' + m) });
+      console.log(`  folder: ${vis.folder.folder_name} (${vis.folder.id})`);
+      console.log(`  profile: ${vis.profile.id} | proxy: ${vis.proxy.name} | ip: ${vis.geo.query} (${vis.geo.city}, ${vis.geo.region} ${vis.geo.countryCode} / ${vis.geo.timezone})`);
+      if (!(await waitForCdpPort(vis.port))) throw new Error('Vision CDP port did not come up: ' + vis.port);
+      console.log(`  CDP port: ${vis.port}`);
+      ({ page } = await attach({ port: vis.port }));
+    } catch (e) {
+      // a profile that never exposes CDP (browser start hiccup / proxy) must not kill the whole session —
+      // close + delete it and retry on the next proxy (counts against profileAttempts)
+      console.log(`  [profile] start/CDP failed: ${String(e.message || e).split('\n')[0].slice(0, 160)}`);
+      try {
+        if (vis?.folder?.id && vis?.profile?.id) {
+          await stopProfileForAccount(settings, vis.folder.id, vis.profile.id).catch(() => {});
+          await vis.api?.deleteProfile(vis.folder.id, vis.profile.id).catch(() => {});
+        }
+      } catch {}
+      await sleep(1500);
+      continue;
+    }
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     if (slot >= 0 && getArg('--tile', '1') !== '0') {
       const b = await positionWindow(page, slot, slots);
