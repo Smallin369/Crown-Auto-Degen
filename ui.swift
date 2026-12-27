@@ -1731,11 +1731,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
             return
         }
         if nextSlot >= totalSlots {
-            if let e = pendingEmails.first { pendingEmails.removeFirst(); totalSlots += 1; beginSession(sessions.count, e) }
+            if let e = pendingEmails.first {
+                pendingEmails.removeFirst()
+                totalSlots += 1
+                nextSlot += 1                 // keep nextSlot in step with the grown totalSlots (was → index crash)
+                beginSession(sessions.count, e)
+            }
             return
         }
         let i = nextSlot
-        if let email = plannedEmails[i] {
+        let planned: String? = i < plannedEmails.count ? plannedEmails[i] : nil   // bounds-safe (list can be shorter)
+        if let email = planned {
             nextSlot += 1
             beginSession(i, email)
             if sequentialMode {
@@ -1976,7 +1982,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         sessions.append(sr)
         canvas.addRow(row)
         guard let dj = detailsJSON(email: email) else { return }
-        let proxyName = proxies[i % proxies.count]["name"] as? String ?? "proxy1"
+        let proxyName = proxies.isEmpty ? "proxy1" : (proxies[i % proxies.count]["name"] as? String ?? "proxy1")
         appendLog("session #\(i) → \(email) | proxy \(proxyName)", tag: i)
         activeCount += 1
         sr.counted = true

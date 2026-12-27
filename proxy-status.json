@@ -380,12 +380,14 @@
     "latTs": 1798366235196
   },
   "bt-1b32afbd": {
-    "ok": 1798366260669,
+    "ok": 1798368362290,
     "bad": 0
   },
   "bt-4bd10c52": {
     "bad": 1798366837392,
-    "msg": "curl health check failed"
+    "msg": "curl health check failed",
+    "lat": 1.497598,
+    "latTs": 1798367017315
   },
   "bt-40610da2": {
     "bad": 1798366146308,
@@ -521,10 +523,14 @@
   },
   "bt-aab8afb5": {
     "bad": 1798366843451,
-    "msg": "curl health check failed"
+    "msg": "curl health check failed",
+    "lat": 1.497638,
+    "latTs": 1798367017315
   },
   "bt-b83883fa": {
     "bad": 1798366849509,
-    "msg": "curl health check failed"
+    "msg": "curl health check failed",
+    "lat": 1.478344,
+    "latTs": 1798367710521
   }
 }
