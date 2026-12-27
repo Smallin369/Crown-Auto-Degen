@@ -43,7 +43,7 @@ try { fs.unlinkSync(path.join(ROOT, 'rebuy-worker.pid')); } catch {}
 // 4) Vision profiles
 if (!keepProfiles) {
   try {
-    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'stop-all-profiles.mjs')], { timeout: 90000, stdio: 'pipe' });
+    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'stop-all-profiles.mjs'), ...(process.argv.includes('--all') ? ['--all'] : [])], { timeout: 90000, stdio: 'pipe' });
   } catch {}
 }
 
