@@ -188,6 +188,7 @@ async function openSignupModal(page) {
 
 function pressSavePassword() {
   if (process.env.CC_SAVE_PASSWORD === '0') return;
+  if (process.platform !== 'darwin') return;   // macOS-only osascript convenience
   try {
     const r = spawnSync('osascript', [
       '-e', 'tell application "Vision" to activate',

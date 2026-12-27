@@ -128,7 +128,13 @@ function detach(port) {
 function killSession(email) {
   if (!email) return;
   log(`HUD ✕ → ending + deleting session ${email}`);
-  try { execFileSync('pkill', ['-f', email], { timeout: 4000, stdio: 'ignore' }); } catch {}
+  try {
+    if (process.platform === 'win32') {
+      execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*${email}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { timeout: 8000, stdio: 'ignore' });
+    } else {
+      execFileSync('pkill', ['-f', email], { timeout: 4000, stdio: 'ignore' });
+    }
+  } catch {}
   try { markDone(email, 'ended from HUD button'); } catch {}
   // make any worker loop classify it as declined (so it stops retrying this account, no 25x loop)
   try {
