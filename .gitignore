@@ -7,4 +7,8 @@ logs/
 state/
 node_modules/
 *.log
+*.pid
+*.new
+rebuy-queue.db
+cards-claimed.json
 .DS_Store
