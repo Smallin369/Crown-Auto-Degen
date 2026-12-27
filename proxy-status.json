@@ -384,8 +384,8 @@
     "bad": 0
   },
   "bt-4bd10c52": {
-    "bad": 1798366191701,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+    "bad": 1798366837392,
+    "msg": "curl health check failed"
   },
   "bt-40610da2": {
     "bad": 1798366146308,
@@ -520,11 +520,11 @@
     "latTs": 1798366229452
   },
   "bt-aab8afb5": {
-    "bad": 1798366187224,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+    "bad": 1798366843451,
+    "msg": "curl health check failed"
   },
   "bt-b83883fa": {
-    "bad": 1798366166009,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You "
+    "bad": 1798366849509,
+    "msg": "curl health check failed"
   }
 }

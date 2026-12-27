@@ -2058,5 +2058,31 @@
       "timezone": "America/Chicago"
     },
     "finishedAt": "2026-12-27T09:55:19.495Z"
+  },
+  {
+    "email": "sdwbzqp28@detailbuilders.net",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": false,
+      "stalled": true,
+      "reason": "overall timeout — restart & resume"
+    },
+    "scBalance": null,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "f47abca4-a69e-41c2-af06-c7d453cd38d1",
+      "proxy": "bt-1b32afbd",
+      "ip": "67.198.17.200",
+      "city": "Sugar Land",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T10:19:23.149Z"
   }
 ]
