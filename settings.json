@@ -295,11 +295,12 @@
     "manualAddress": false
   },
   "rebuy": {
-    "_comment": "Backend-owned $99.99 rebuy. After every successful purchase the flow consumes the card that paid, queues the account for another $99.99 purchase after delaySeconds and a detached rebuy-worker.mjs fires it (resume.mjs with CC_REBUY=1 + next card from card-rotation.json). No GUI/CLI needed. Logs to logs/rebuy.log.",
+    "_comment": "Backend-owned $99.99 rebuy. After a successful purchase the flow consumes the card, queues the account for another purchase after delaySeconds and the worker (rebuy-worker.mjs) fires it. staleAfterSeconds: an unclaimed entry overdue by more than this is dropped (nothing was running).",
     "enabled": true,
     "delaySeconds": 300,
     "retrySeconds": 60,
-    "maxRetries": 1
+    "maxRetries": 1,
+    "staleAfterSeconds": 1800
   },
   "pvadeals": {
     "base": "https://prod-v3.pvadeals.com",
