@@ -260,16 +260,19 @@ async function fillSignupForm(page, profile) {
     return el.checked;
   });
   console.log(`Filled email=${profile.email} country=${country} terms=${checked}`);
-  // wait only until the reCAPTCHA token shows up (max ~3s) instead of a blind sleep
-  for (let i = 0; i < 20; i++) {
+  // wait for the reCAPTCHA token — bounded by WALL CLOCK: an evaluate on a busy page can take >1s, so the old
+  // 20-iteration loop burned 35s (09:11:48 -> 09:12:23) without the token ever appearing. 4s cap now.
+  const tTok = Date.now();
+  let tokSeen = false;
+  while (Date.now() - tTok < 4000 && !tokSeen) {
     const tok = await page
       .evaluate(() => {
         const el = document.querySelector('textarea[name=g-recaptcha-response], #g-recaptcha-response, input[name="cf-turnstile-response"]');
         return el ? el.value || '' : '';
       })
       .catch(() => '');
-    if (tok && tok.length > 20) break;
-    await sleep(150);
+    tokSeen = Boolean(tok && tok.length > 20);
+    if (!tokSeen) await sleep(250);
   }
   await sleep(200);
   await shot(page, 'filled');
