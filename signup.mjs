@@ -234,6 +234,24 @@ async function fillSignupForm(page, profile) {
   await openSignupModal(page);
   await humanPaste(page, emailSel, profile.email, { settle: 340 });
   await humanPaste(page, page.locator(passSel), profile.password, { settle: 360 });
+  // verify the fields really hold what we typed (autofill / re-render can leave garbage) and refill if not
+  const got = await page
+    .evaluate(
+      ([es, ps]) => ({
+        email: document.querySelector(es)?.value ?? null,
+        pass: document.querySelector(ps)?.value ?? null,
+      }),
+      [emailSel, passSel]
+    )
+    .catch(() => ({ email: null, pass: null }));
+  if (got.email !== profile.email) {
+    console.log(`  email field had "${String(got.email).slice(0, 60)}" , refilling`);
+    await page.locator(emailSel).first().fill(profile.email).catch(() => {});
+  }
+  if (got.pass !== profile.password) {
+    console.log('  password field mismatch, refilling');
+    await page.locator(passSel).first().fill(profile.password).catch(() => {});
+  }
   const country = await selectCountry(page, profile.country || 'US');
   const checked = await page.evaluate(() => {
     const el = document.querySelector('#terms-confirmation');
@@ -308,13 +326,24 @@ async function submitAndWait(page) {
     const baseText = await dialogText(page);
     api.length = 0;
     res = await submitSignup(page);
-    if (!res.startsWith('clicked')) break;
+    if (!res.startsWith('clicked')) {
+      // the button can already be gone because the previous submit succeeded → we are on the Confirmation screen
+      const bodyNow = await page.evaluate(() => (document.body?.innerText || '').slice(0, 4000)).catch(() => '');
+      if (/confirmation email|verify your email/i.test(bodyNow)) ok = true;
+      break;
+    }
     let why = 'no response';
-    for (let i = 0; i < 110; i++) {
+    // the CREATE ACCOUNT round trip can take 20-40 s (captcha + signup-gate + send-verify-mail) → poll ~45 s
+    for (let i = 0; i < 320; i++) {
       await sleep(140);
       if (api.some((x) => /send-verify-mail|verify.?mail/i.test(x.u) && x.s < 300)) { ok = true; break; }
       const t = await dialogText(page);
       if (/confirmation email/i.test(t)) { ok = true; break; } // already on the "check your email" screen
+      if (i % 4 === 0) {
+        // the confirmation screen is not always inside [role=dialog] → check the page text as well
+        const bodyTxt = await page.evaluate(() => (document.body?.innerText || '').slice(0, 4000)).catch(() => '');
+        if (/confirmation email|verify your email/i.test(bodyTxt)) { ok = true; break; }
+      }
       if (t && t !== baseText) {
         const fresh = baseText ? t.replace(baseText, '') : t; // new error text only
         if (/captcha|auth\/|firebase|too many/i.test(fresh)) { why = 'captcha rejected'; break; }
