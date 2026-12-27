@@ -2254,5 +2254,175 @@
       "timezone": "America/Chicago"
     },
     "finishedAt": "2026-12-27T10:50:55.419Z"
+  },
+  {
+    "email": "thsjipn@galuba.net",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 8375",
+            "ok": false,
+            "reason": "no button"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 2,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 2,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "d2b799d0-e8d0-452c-8eb6-cede1f603b82",
+      "proxy": "bt-1b32afbd",
+      "ip": "67.198.17.200",
+      "city": "Sugar Land",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T11:13:01.987Z"
+  },
+  {
+    "email": "crrwmbgzf69@hardcodedstudios.com",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 1375",
+            "ok": false,
+            "reason": "no button"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 2,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 2,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "4a3c39e5-0478-47a0-a0b4-659e3c353410",
+      "proxy": "bt-1b32afbd",
+      "ip": "67.198.17.200",
+      "city": "Sugar Land",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T11:19:27.235Z"
+  },
+  {
+    "email": "kblfiovjz11@buckybuckaw.org",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": true,
+        "attempts": [
+          {
+            "card": "•••• 9106",
+            "ok": true
+          }
+        ]
+      },
+      "cardDeclined": false,
+      "cardStuck": false,
+      "scBalance": 107,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 107,
+    "loggedIn": true,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "1f0dffe3-c584-406e-acab-57738463590f",
+      "proxy": "bt-1b32afbd",
+      "ip": "67.198.17.200",
+      "city": "Sugar Land",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T11:23:48.407Z"
+  },
+  {
+    "email": "twbneuhqc@dehconstructioninc.com",
+    "firstName": "Thomas",
+    "lastName": "Drake",
+    "title": "Mr",
+    "dob": "6/11/1978",
+    "verified": true,
+    "paymentGoal": {
+      "ok": true,
+      "amount": "99.99",
+      "tutorialComplete": true,
+      "phoneVerified": true,
+      "billingSubmitted": true,
+      "cardPurchase": {
+        "ok": false,
+        "attempts": [
+          {
+            "card": "•••• 8375",
+            "ok": false,
+            "reason": "no button"
+          }
+        ],
+        "stuck": false
+      },
+      "cardDeclined": true,
+      "cardStuck": false,
+      "scBalance": 73737.08,
+      "url": "https://crowncoinscasino.com/"
+    },
+    "scBalance": 73737.08,
+    "loggedIn": false,
+    "finalURL": "https://crowncoinscasino.com/",
+    "vision": {
+      "folder": "4aa41a7b-ac36-44b6-913d-add57d9d98a2",
+      "profile": "4edcdd7d-f19f-43e2-9a7a-b71e009ebb83",
+      "proxy": "bt-1b32afbd",
+      "ip": "67.198.17.200",
+      "city": "Sugar Land",
+      "region": "TX",
+      "timezone": "America/Chicago"
+    },
+    "finishedAt": "2026-12-27T11:29:24.674Z"
   }
 ]
