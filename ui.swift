@@ -2173,7 +2173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
         // also close every Vision browser window connected to the sessions
         let sp = Process()
         sp.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        sp.arguments = ["node", "tools/stop-all-profiles.mjs"]
+        sp.arguments = ["node", "tools/stop-all.mjs"]   // full stop: worker killed + queue cleared + children killed + profiles stopped
         sp.currentDirectoryURL = root
         let out = Pipe(); sp.standardOutput = out; sp.standardError = out
         out.fileHandleForReading.readabilityHandler = { [weak self] h in

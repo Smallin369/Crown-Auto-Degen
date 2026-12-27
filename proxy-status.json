@@ -284,8 +284,8 @@
     "latTs": 1798366227884
   },
   "bt-2275d789": {
-    "bad": 1798366151873,
-    "msg": "Vision API POST /folders/4aa41a7b-ac36-44b6-913d-add57d9d98a2/profiles -> 400: {\"data\":null,\"error\":\"Billing error: You ",
+    "bad": 1798371450122,
+    "msg": "curl health check failed",
     "lat": 0.97366,
     "latTs": 1798366229452
   },
